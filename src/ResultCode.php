@@ -18,7 +18,7 @@ use Hyperf\Constants\ConstantsTrait;
 use OpenApi\Attributes as OA;
 
 #[Constants]
-#[OA\Schema(title:'ResultCode', type: 'integer', default: 200)]
+#[OA\Schema(title:'ResultCode', description:'通用响应码', type: 'integer', default: 200)]
 enum ResultCode: int
 {
     use ConstantsTrait;
