@@ -332,6 +332,60 @@
             width: 160px
         }
 
+        /* ---------- 公共栏目：业务异常码 ---------- */
+        .fixed-sec {
+            margin: 0 0 22px
+        }
+
+        .fixed-h {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin: 0 0 16px;
+            padding: 9px 0 8px;
+            border-bottom: 1px solid #e6ebf3;
+            font-size: 14px;
+            font-weight: 600;
+            color: #2b3440;
+            cursor: pointer;
+            user-select: none
+        }
+
+        .fixed-h:hover .g-name {
+            color: #1c4fa1
+        }
+
+        .fixed-note {
+            font-size: 11px;
+            color: #98a2b3;
+            font-weight: 400
+        }
+
+        .fixed-sec.collapsed .fixed-b {
+            display: none
+        }
+
+        #nav a.nav-fixed {
+            padding: 8px 16px;
+            margin-bottom: 4px;
+            background: #f2f6fc;
+            border-left: 2px solid #8fb4ee;
+            color: #2b3440;
+            font-weight: 600
+        }
+
+        #nav a.nav-fixed:hover {
+            background: #e8f0fc
+        }
+
+        #nav a.nav-fixed .g-count {
+            margin-left: auto
+        }
+
+        .fixed-dot {
+            background: #3b7ddd
+        }
+
         /* ---------- 标签分组 ---------- */
         .group {
             margin: 0 0 4px
@@ -1045,6 +1099,108 @@
         var DOCS = [{{$apiFileList}}];
         var METHODS = ['get', 'post', 'put', 'patch', 'delete', 'head', 'options'];
 
+        /* ============ 公共栏目：业务异常码 ============
+           从 JSON 的 enum 定义生成：扫描 components.schemas 中带 enum 的码表，
+           业务码 = enum 值，标识 = x-enum-varnames，说明 = x-enum-descriptions。
+           首次生成后缓存，切换文档时列表保持不变。 */
+        var BIZ_ERROR_CODES = null;
+
+        function buildBizErrorCodes(spec) {
+            var schemas = (spec && spec.components && spec.components.schemas) || {};
+            var rows = [];
+            Object.keys(schemas).forEach(function (name) {
+                var s = schemas[name];
+                if (!s || !Array.isArray(s.enum)) return;
+                var vars = Array.isArray(s['x-enum-varnames']) ? s['x-enum-varnames'] : [];
+                var descs = Array.isArray(s['x-enum-descriptions']) ? s['x-enum-descriptions'] : [];
+                var group = (String(s.description || '').trim() + ' ' + name).trim();
+                s.enum.forEach(function (code, i) {
+                    rows.push({
+                        group: group,
+                        code: String(code),
+                        name: vars[i] || '—',
+                        desc: descs[i] || '—'
+                    });
+                });
+            });
+            return rows;
+        }
+
+        // 首次从当前 SPEC 提取并缓存；切文档时沿用同一份码表
+        function bizCodes() {
+            if (BIZ_ERROR_CODES && BIZ_ERROR_CODES.length) return BIZ_ERROR_CODES;
+            var rows = buildBizErrorCodes(SPEC);
+            if (rows.length) BIZ_ERROR_CODES = rows;
+            return BIZ_ERROR_CODES || rows;
+        }
+
+        var FIXED_KEY = 'apidoc.ui|fixed|bizErrors';
+
+        function fixedNavHtml() {
+            return '<a class="nav-fixed" href="#bizErrors" data-act="goto-fixed" data-fixed="1">' +
+                '<i class="dot fixed-dot"></i><span class="t">业务异常码</span>' +
+                '<span class="g-count">' + bizCodes().length + '</span></a>';
+        }
+
+        function renderFixedCodes() {
+            var groups = [], map = {};
+            bizCodes().forEach(function (r) {
+                if (!map[r.group]) {
+                    map[r.group] = [];
+                    groups.push(r.group);
+                }
+                map[r.group].push(r);
+            });
+            var h = [];
+            h.push('<section class="fixed-sec" id="bizErrors">');
+            h.push('<h2 class="fixed-h" data-act="toggle-fixed"><i class="caret"></i>' +
+                '<span class="g-name">业务异常码</span>' +
+                '<span class="fixed-note">全站公共 · 不随文档切换</span>' +
+                '<span class="g-count">' + bizCodes().length + '</span></h2>');
+            h.push('<div class="fixed-b">');
+            h.push('<table class="tbl"><colgroup><col style="width:140px"><col style="width:180px">' +
+                '<col></colgroup>');
+            groups.forEach(function (g) {
+                h.push('<tr class="thead"><td colspan="3">' + esc(g) + '</td></tr>');
+                h.push('<tr class="th"><td>业务码</td><td>标识</td><td>说明</td></tr>');
+                map[g].forEach(function (r) {
+                    h.push('<tr><td class="code">' + esc(r.code) + '</td>' +
+                        '<td>' + esc(r.name) + '</td>' +
+                        '<td>' + esc(r.desc) + '</td></tr>');
+                });
+            });
+            h.push('</table></div></section>');
+            return h.join('');
+        }
+
+        // 折叠状态用与文档无关的键，切文档也保持
+        function setFixed(collapsed, persist) {
+            var sec = document.getElementById('bizErrors');
+            if (!sec) return;
+            sec.classList.toggle('collapsed', collapsed);
+            if (persist) {
+                try {
+                    localStorage.setItem(FIXED_KEY, collapsed ? '0' : '1');
+                } catch (e) {
+                }
+            }
+        }
+
+        function restoreFixed() {
+            try {
+                setFixed(localStorage.getItem(FIXED_KEY) === '0', false);
+            } catch (e) {
+            }
+        }
+
+        // 搜索时隐藏公共栏目，清空搜索后恢复
+        function toggleFixedVisible(show) {
+            var sec = document.getElementById('bizErrors');
+            var link = document.querySelector('#nav a[data-fixed]');
+            if (sec) sec.style.display = show ? '' : 'none';
+            if (link) link.style.display = show ? '' : 'none';
+        }
+
         /* 文件名 -> 请求路径：统一补 / ，保证从当前页面所在的同目录下取到 */
         function docUrl(f) {
             f = String(f == null ? '' : f).trim();
@@ -1559,10 +1715,7 @@
                     }
                 });
             });
-            if (!LIST.length) {
-                doc.innerHTML = '<div class="empty">未发现任何接口（' + esc(SPEC_URL) + '）。</div>';
-                return;
-            }
+            var noApi = LIST.length === 0;
             var groups = [], map = {};
             LIST.forEach(function (it) {
                 if (!map[it.tag]) {
@@ -1571,7 +1724,7 @@
                 }
                 map[it.tag].push(it);
             });
-            var navHtml = [], docHtml = [], idx = 0;
+            var navHtml = [fixedNavHtml()], docHtml = [], idx = 0;
             groups.forEach(function (tag) {
                 var items = map[tag];
                 var body = [];
@@ -1590,6 +1743,8 @@
                     '<span class="g-count">' + items.length + '</span></div>' +
                     '<div class="group-b">' + body.join('') + '</div></div>');
             });
+            if (noApi) docHtml.push('<div class="empty">该文档未发现任何接口（' + esc(SPEC_URL) + '）。</div>');
+            docHtml.push(renderFixedCodes());
             nav.innerHTML = navHtml.join('');
             doc.innerHTML = docHtml.join('');
             document.getElementById('ver').textContent =
@@ -1601,7 +1756,11 @@
             restoreUI();
             bindNav();
             var hash = location.hash;
-            if (hash && /^#api-\d+$/.test(hash)) {
+            if (hash === '#bizErrors') {
+                setFixed(false, false);
+                var fx = document.getElementById('bizErrors');
+                if (fx) window.scrollTo(0, Math.max(0, fx.offsetTop - 70));
+            } else if (hash && /^#api-\d+$/.test(hash)) {
                 revealApi(parseInt(hash.slice(5), 10));
                 var el = document.getElementById(hash.slice(1));
                 if (el) window.scrollTo(0, Math.max(0, el.offsetTop - 70));
@@ -1724,6 +1883,7 @@
                 }
             });
             applyFoldDefault();
+            restoreFixed();
         }
 
         function syncLayoutBtn() {
@@ -1806,7 +1966,8 @@
         }
 
         function bindNav() {
-            var links = Array.prototype.slice.call(document.querySelectorAll('#nav a'));
+            // 只绑定接口链接；公共栏目入口由全局委托处理（goto-fixed）
+            var links = Array.prototype.slice.call(document.querySelectorAll('#nav a[data-idx]'));
             links.forEach(function (a) {
                 a.addEventListener('click', function (e) {
                     e.preventDefault();
@@ -1844,8 +2005,10 @@
                 if (kw === '') {
                     resetUI();
                     restoreUI();
+                    toggleFixedVisible(true);
                     return;
                 }
+                toggleFixedVisible(false);
                 // 搜索时先全部展开
                 Array.prototype.forEach.call(document.querySelectorAll('.group'), function (g) {
                     g.classList.remove('collapsed');
@@ -1988,6 +2151,24 @@
             var el = e.target.closest('[data-act]');
             if (!el) return;
             var act = el.dataset.act;
+            if (act === 'goto-fixed') {
+                e.preventDefault();
+                var fxEl = document.getElementById('bizErrors');
+                if (fxEl) {
+                    setFixed(false, false);
+                    window.scrollTo({
+                        top: fxEl.getBoundingClientRect().top + window.scrollY - 56,
+                        behavior: 'smooth'
+                    });
+                    history.replaceState(null, '', '#bizErrors');
+                }
+                return;
+            }
+            if (act === 'toggle-fixed') {
+                var fsEl = document.getElementById('bizErrors');
+                if (fsEl) setFixed(!fsEl.classList.contains('collapsed'), true);
+                return;
+            }
             if (act === 'toggle-api') {
                 var ai = Number(el.dataset.idx);
                 var secEl = document.getElementById('api-' + ai);
@@ -2029,6 +2210,7 @@
                 Array.prototype.forEach.call(document.querySelectorAll('table.tbl'), function (tbl) {
                     if (tbl.querySelector('tr.grp[data-gid]')) setFoldAll(tbl, col);
                 });
+                setFixed(col, true);
                 localStorage.setItem('apidoc.fold|' + SPEC_URL, col ? '0' : '1');
                 return;
             }
