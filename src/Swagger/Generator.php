@@ -125,7 +125,12 @@ class Generator extends HyperfGenerator
 
         // schema 名（枚举短类名）-> 枚举类 FQN
         $enumMap = [];
-        foreach (get_declared_enums() as $enum) {
+
+        $classes = function_exists('get_declared_enums')
+            ? get_declared_enums()
+            : array_values(array_filter(get_declared_classes(), 'enum_exists'));
+
+        foreach ($classes as $enum) {
             $enumMap[(new ReflectionEnum($enum))->getShortName()] = $enum;
         }
 
