@@ -28,21 +28,13 @@ class BaseExceptionHandler extends ExceptionHandler
 
     public function handle(Throwable $throwable, ResponseInterface $response): MessageInterface|ResponseInterface
     {
-        print_r('BaseExceptionHandler');
-        if ($throwable instanceof BaseException) {
-            return $response->withStatus(200)->withHeader('Content-Type', 'application/json')->withBody(new SwooleStream(Json::encode([
-                'code' => $throwable->getCode(),
-                'message' => $throwable->getMessage()
-            ])));
-        }
-        if ($throwable instanceof ValidationException) {
-            return $response->withStatus(200)->withHeader('Content-Type', 'application/json')->withBody(new SwooleStream(Json::encode([
-                'code' => $throwable->getCode(),
-                'message' => $throwable->getMessage()
-            ])));
-        }
-        if ($throwable instanceof AuthenticationException)
-        return $response;
+       $code = $throwable->getCode();
+       $message = $throwable->getMessage();
+
+        return $response->withStatus(200)->withHeader('Content-Type', 'application/json')->withBody(new SwooleStream(Json::encode([
+            'code' => $code,
+            'message' => $message
+        ])));
     }
 
     public function isValid(Throwable $throwable): bool
