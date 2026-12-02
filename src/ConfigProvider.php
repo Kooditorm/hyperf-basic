@@ -14,29 +14,44 @@ namespace Kooditorm\Hyperf\Basic;
 
 use Hyperf\Swagger\Generator as HyperfGenerator;
 use Kooditorm\Hyperf\Basic\Swagger\Generator;
+use function Symfony\Component\String\b;
 
 class ConfigProvider
 {
     public function __invoke(): array
     {
+        $langPath = BASE_PATH.'/storage/languages';
+
         return [
             'dependencies' => [
                 HyperfGenerator::class => Generator::class
             ],
-            'commands' => [],
-            'annotations' => [
+            'commands'     => [],
+            'annotations'  => [
                 'scan' => [
                     'paths' => [
                         __DIR__
                     ]
                 ]
             ],
-            'publish' => [
+            'publish'      => [
                 [
-                    'id' => 'config',
+                    'id'          => 'config',
                     'description' => 'The config of swagger.',
-                    'source' => __DIR__ . '/../publish/swagger.php',
-                    'destination' => BASE_PATH . '/config/autoload/swagger.php'
+                    'source'      => __DIR__.'/../publish/swagger.php',
+                    'destination' => BASE_PATH.'/config/autoload/swagger.php'
+                ],
+                [
+                    'id' => 'zh_CN',
+                    'description' => 'The message bag for basic.',
+                    'source' => __DIR__ . '/../publish/lang/zh_CN/result.php',
+                    'destination' => $langPath . '/zh_CN/result.php',
+                ],
+                [
+                    'id' => 'en',
+                    'description' => 'The message bag for basic.',
+                    'source' => __DIR__ . '/../publish/lang/en/result.php',
+                    'destination' => $langPath . '/en/result.php',
                 ]
             ]
         ];
