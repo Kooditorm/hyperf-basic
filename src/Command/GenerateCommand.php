@@ -23,6 +23,7 @@ class GenerateCommand extends Command
 
     public function handle():void
     {
+        $this->call('gen:model', ['--table=admins']);
         $this->info('hello world');
     }
 }
