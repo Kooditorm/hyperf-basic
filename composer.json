@@ -22,9 +22,10 @@
         "hyperf/swagger": "~3.1.0",
         "hyperf/validation": "~3.1.0",
         "hyperf/paginator": "~3.1.0",
+        "kooditorm/hyperctl": "^1.0.0",
         "kooditorm/hyperf-validation": "^1.0.0",
-        "kooditorm/hyperf-jwt": "dev-master",
-        "kooditorm/hyperf-repository": "dev-master"
+        "kooditorm/hyperf-jwt": "^1.0.0",
+        "kooditorm/hyperf-repository": "^1.0.0"
     },
     "autoload": {
         "psr-4": {
