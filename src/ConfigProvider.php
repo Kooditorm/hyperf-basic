@@ -13,8 +13,8 @@ declare(strict_types=1);
 namespace Kooditorm\Hyperf\Basic;
 
 use Hyperf\Swagger\Generator as HyperfGenerator;
+use Kooditorm\Hyperf\Basic\Command\GenerateCommand;
 use Kooditorm\Hyperf\Basic\Swagger\Generator;
-use function Symfony\Component\String\b;
 
 class ConfigProvider
 {
@@ -26,7 +26,9 @@ class ConfigProvider
             'dependencies' => [
                 HyperfGenerator::class => Generator::class
             ],
-            'commands'     => [],
+            'commands'     => [
+                GenerateCommand::class
+            ],
             'annotations'  => [
                 'scan' => [
                     'paths' => [
