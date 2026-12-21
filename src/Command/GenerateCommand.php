@@ -12,28 +12,65 @@ declare(strict_types=1);
 namespace Kooditorm\Hyperf\Basic\Command;
 
 use Hyperf\Command\Command;
+use Hyperf\Contract\ConfigInterface;
+use Hyperf\Database\ConnectionResolverInterface;
+use PhpParser\Lexer;
+use PhpParser\Lexer\Emulative;
+use PhpParser\Parser;
+use PhpParser\ParserFactory;
+use PhpParser\PrettyPrinterAbstract;
+use PhpParser\PrettyPrinter\Standard;
+use Psr\Container\ContainerInterface;
 use Symfony\Component\Console\Input\InputArgument;
+use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;
+use Symfony\Component\Console\Output\OutputInterface;
 
 class GenerateCommand extends Command
 {
 
-    protected ?string $name = 'gen';
+    protected ?ConnectionResolverInterface $resolver = null;
 
-    protected string $description = 'create generate project files';
+    protected ?ConfigInterface $config = null;
 
+    protected ?Lexer $lexer = null;
+
+    protected ?Parser $astParser = null;
+
+    protected ?PrettyPrinterAbstract $printer = null;
+
+    public function __construct(protected ContainerInterface $container)
+    {
+        parent::__construct('gen');
+        $this->setDescription('Create generate project files.');
+    }
+
+    public function run(InputInterface $input, OutputInterface $output): int
+    {
+        $this->resolver = $this->container->get(ConnectionResolverInterface::class);
+        $this->config = $this->container->get(ConfigInterface::class);
+        $this->lexer = new Emulative([
+            'usedAttributes' => [
+                'comments',
+                'startLine', 'endLine',
+                'startTokenPos', 'endTokenPos',
+            ],
+        ]);
+        $this->astParser = (new ParserFactory())->create(ParserFactory::ONLY_PHP7, $this->lexer);
+        $this->printer = new Standard();
+
+        return parent::run($input, $output);
+    }
 
     public function handle(): void
     {
-       $table = $this->input->getArgument('table');
-       $group = $this->input->getArgument('group');
-
-       var_dump($table);
-       var_dump($group);
+        $table = $this->input->getArgument('table');
+        $group = $this->input->getOption('group');
     }
 
     protected function configure(): void
     {
+
         $this->addArgument('table', InputArgument::REQUIRED, 'Which table you want to associated with the Model.');
 
         $this->addOption('group', 'g', InputOption::VALUE_OPTIONAL, 'Which group you want the Model belongs to.');

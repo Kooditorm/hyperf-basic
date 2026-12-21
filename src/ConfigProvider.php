@@ -14,6 +14,9 @@ namespace Kooditorm\Hyperf\Basic;
 
 use Hyperf\Swagger\Generator as HyperfGenerator;
 use Kooditorm\Hyperf\Basic\Command\GenerateCommand;
+use Kooditorm\Hyperf\Basic\Command\Generator\ControllerCommand;
+use Kooditorm\Hyperf\Basic\Command\Generator\DTOCommand;
+use Kooditorm\Hyperf\Basic\Command\Generator\VOCommand;
 use Kooditorm\Hyperf\Basic\Swagger\Generator;
 
 class ConfigProvider
@@ -27,7 +30,7 @@ class ConfigProvider
                 HyperfGenerator::class => Generator::class
             ],
             'commands'     => [
-                GenerateCommand::class
+                GenerateCommand::class,
             ],
             'annotations'  => [
                 'scan' => [

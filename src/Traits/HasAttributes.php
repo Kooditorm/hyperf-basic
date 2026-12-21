@@ -11,7 +11,6 @@ use Kooditorm\Hyperf\Basic\Annotations\MapFrom;
 use ReflectionClass;
 use ReflectionException;
 use ReflectionProperty;
-use Throwable;
 
 /**
  * DTO / VO 的公共属性容器。
