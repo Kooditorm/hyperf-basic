@@ -37,5 +37,5 @@
         "hyperf": {
             "config": "Kooditorm\\Hyperf\\Basic\\ConfigProvider"
         }
-    },
+    }
 }
