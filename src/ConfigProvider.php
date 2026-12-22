@@ -31,6 +31,7 @@ class ConfigProvider
             ],
             'commands'     => [
                 GenerateCommand::class,
+                DTOCommand::class
             ],
             'annotations'  => [
                 'scan' => [
