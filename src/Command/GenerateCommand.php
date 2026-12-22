@@ -13,14 +13,11 @@ namespace Kooditorm\Hyperf\Basic\Command;
 
 use Hyperf\Command\Command;
 use Hyperf\Contract\ConfigInterface;
-use Hyperf\Database\ConnectionResolverInterface;
-use PhpParser\Lexer;
-use PhpParser\Lexer\Emulative;
-use PhpParser\Parser;
-use PhpParser\ParserFactory;
-use PhpParser\PrettyPrinterAbstract;
-use PhpParser\PrettyPrinter\Standard;
+use Hyperf\Stringable\Str;
+use Kooditorm\Hyperf\Basic\Exception\BaseException;
+use Psr\Container\ContainerExceptionInterface;
 use Psr\Container\ContainerInterface;
+use Psr\Container\NotFoundExceptionInterface;
 use Symfony\Component\Console\Input\InputArgument;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;
@@ -28,16 +25,8 @@ use Symfony\Component\Console\Output\OutputInterface;
 
 class GenerateCommand extends Command
 {
-
-    protected ?ConnectionResolverInterface $resolver = null;
-
     protected ?ConfigInterface $config = null;
 
-    protected ?Lexer $lexer = null;
-
-    protected ?Parser $astParser = null;
-
-    protected ?PrettyPrinterAbstract $printer = null;
 
     public function __construct(protected ContainerInterface $container)
     {
@@ -45,27 +34,30 @@ class GenerateCommand extends Command
         $this->setDescription('Create generate project files.');
     }
 
+    /**
+     * @throws BaseException
+     */
     public function run(InputInterface $input, OutputInterface $output): int
     {
-        $this->resolver = $this->container->get(ConnectionResolverInterface::class);
-        $this->config = $this->container->get(ConfigInterface::class);
-        $this->lexer = new Emulative([
-            'usedAttributes' => [
-                'comments',
-                'startLine', 'endLine',
-                'startTokenPos', 'endTokenPos',
-            ],
-        ]);
-        $this->astParser = (new ParserFactory())->create(ParserFactory::ONLY_PHP7, $this->lexer);
-        $this->printer = new Standard();
-
+        try {
+            $this->config = $this->container->get(ConfigInterface::class);
+        } catch (NotFoundExceptionInterface|ContainerExceptionInterface $e) {
+            throw new BaseException('ConfigInterface not found.'.$e->getMessage());
+        }
         return parent::run($input, $output);
     }
 
     public function handle(): void
     {
+        //获取路径
+        $inputPath = Str::ucfirst(strtoLower($this->input->getOption('path')));
+        //获取表名
         $table = $this->input->getArgument('table');
-        $group = $this->input->getOption('group');
+        if ($table === Str::plural($table)){
+            $table = Str::singular($table);
+        }
+
+        $tableName = Str::studly($table);
     }
 
     protected function configure(): void
