@@ -15,8 +15,6 @@ namespace Kooditorm\Hyperf\Basic;
 use Hyperf\Swagger\Generator as HyperfGenerator;
 use Kooditorm\Hyperf\Basic\Command\GenerateCommand;
 use Kooditorm\Hyperf\Basic\Command\Generator\DTOCommand;
-use Kooditorm\Hyperf\Basic\Libraries\Hyperf\Database\ConnectionResolver;
-use Kooditorm\Hyperf\Basic\Libraries\Hyperf\Database\ConnectionResolverInterface;
 use Kooditorm\Hyperf\Basic\Swagger\Generator;
 
 class ConfigProvider
