@@ -105,7 +105,9 @@ class DTOCommand extends Command
     protected function formatColumns(array $columns): array
     {
         return array_map(function ($item) {
-            return array_change_key_case($item, CASE_LOWER);
+            $item = array_change_key_case($item, CASE_LOWER);
+            $item['nullable'] = strtoupper((string) ($item['is_nullable'] ?? 'NO')) === 'YES';
+            return $item;
         }, $columns);
     }
 }
