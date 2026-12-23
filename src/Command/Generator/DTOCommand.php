@@ -62,7 +62,8 @@ class DTOCommand extends Command
                 sprintf('Query columns are empty, maybe the table `%s` does not exist. You can check it in the database.', $table)
             );
         }
-        var_dump($columns);
+
+
     }
 
     protected function getOption(string $name, string $key, string $pool = 'default', $default = null)
