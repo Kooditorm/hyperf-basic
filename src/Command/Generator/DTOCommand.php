@@ -14,9 +14,10 @@ namespace Kooditorm\Hyperf\Basic\Command\Generator;
 use Hyperf\Command\Command;
 use Hyperf\Contract\ConfigInterface;
 use Hyperf\Contract\ContainerInterface;
-use Hyperf\Database\ConnectionResolverInterface;
 use Hyperf\Database\Schema\Builder;
 use Hyperf\Stringable\Str;
+use Kooditorm\Hyperf\Basic\Libraries\Hyperf\Database\ConnectionResolverInterface;
+use Kooditorm\Hyperf\Basic\Libraries\Hyperf\Database\MySqlGrammar;
 use Symfony\Component\Console\Input\InputArgument;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;
@@ -95,7 +96,9 @@ class DTOCommand extends Command
 
     protected function getSchemaBuilder(string $poolName): Builder
     {
-        return $this->resolver->connection($poolName)->getSchemaBuilder();
+        $conn = $this->resolver->connection($poolName);
+        $conn->setSchemaGrammar($conn->withTablePrefix(new MySqlGrammar()));
+        return $conn->getSchemaBuilder();
     }
 
 
