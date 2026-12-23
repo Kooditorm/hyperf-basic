@@ -56,6 +56,12 @@ class ConfigProvider
                     'description' => 'The message bag for basic.',
                     'source' => __DIR__ . '/../publish/lang/en/result.php',
                     'destination' => $langPath . '/en/result.php',
+                ],
+                [
+                    'id' => 'basic',
+                    'description' => 'The config of basic.',
+                    'source' => __DIR__ . '/../publish/basic.php',
+                    'destination' => BASE_PATH . '/config/autoload/basic.php',
                 ]
             ]
         ];
