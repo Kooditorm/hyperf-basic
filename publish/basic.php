@@ -20,5 +20,15 @@ return [
         'dto'          => 'DTO',
         'vo'           => 'VO',
         'enums'        => 'Enums',
+    ],
+
+    'defaultFunction' => [
+        'admin' => [
+            'index',
+            'show',
+            'create',
+            'update',
+            'remove'
+        ]
     ]
 ];

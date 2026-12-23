@@ -66,6 +66,7 @@ class GenerateCommand extends Command
         $this->addArgument('table', InputArgument::REQUIRED, 'Which table you want to associated with the Model.');
 
         $this->addOption('group', 'g', InputOption::VALUE_OPTIONAL, 'Which group you want the Model belongs to.');
+        $this->addOption('auth', 'a', InputOption::VALUE_OPTIONAL, 'Do you want the model to have authentication enabled.', false);
         $this->addOption('pool', 'p', InputOption::VALUE_OPTIONAL, 'Which connection pool you want the Model use.', 'default');
         $this->addOption('path', null, InputOption::VALUE_OPTIONAL, 'The path that you want the Model file to be generated.');
         $this->addOption('force-casts', 'F', InputOption::VALUE_NONE, 'Whether force generate the casts for model.');

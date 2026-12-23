@@ -13,12 +13,11 @@ declare(strict_types=1);
 namespace Kooditorm\Hyperf\Basic\DTO;
 
 use Hyperf\Swagger\Annotation\Property;
-use Hyperf\Swagger\Annotation\Schema;
 use Kooditorm\Hyperf\Basic\AbstractBaseDTO;
 use Kooditorm\Hyperf\Validation\Annotation\Rules\DateFormat;
 
-#[Schema(title: 'ListsDTO')]
-class ListsDTO extends AbstractBaseDTO
+
+abstract class ListsDTO extends AbstractBaseDTO
 {
     #[Property(property: 'keyword', title: '关键词', type: 'string')]
     public string $keyword;

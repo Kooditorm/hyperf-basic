@@ -1,0 +1,14 @@
+<?php
+declare(strict_types=1);
+
+namespace %NAMESPACE%;
+
+use Kooditorm\Hyperf\Basic\DTO\CreateDTO;
+use Hyperf\Swagger\Annotation\Schema;
+%USES%
+
+#[Schema(title: '%CLASS%DTO')]
+class %CLASS%CreateDTO extends CreateDTO
+{
+    %ATTRIBUTE%
+}

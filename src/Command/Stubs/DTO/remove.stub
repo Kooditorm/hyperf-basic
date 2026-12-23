@@ -1,0 +1,13 @@
+<?php
+declare(strict_types=1);
+
+namespace %NAMESPACE%;
+
+use Kooditorm\Hyperf\Basic\DTO\DeleteDTO;
+use Hyperf\Swagger\Annotation\Schema;
+
+#[Schema(title: '%CLASS%DTO')]
+class %CLASS%RemoveDTO extends DeleteDTO
+{
+
+}

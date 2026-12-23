@@ -90,6 +90,7 @@ class DTOCommand extends Command
     {
         $this->addArgument('table', InputArgument::REQUIRED, 'Which table you want to associated with the Model.');
 
+        $this->addOption('group', 'g', InputOption::VALUE_OPTIONAL, 'Which group you want the Model belongs to.');
         $this->addOption('pool', 'p', InputOption::VALUE_OPTIONAL, 'Which connection pool you want the Model use.', 'default');
         $this->addOption('prefix', 'P', InputOption::VALUE_OPTIONAL, 'What prefix that you want the Model set.');
     }
