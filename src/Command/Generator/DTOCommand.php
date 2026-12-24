@@ -58,6 +58,10 @@ class DTOCommand extends Command
             $path = $this->joinPath((string) $path);
         }
 
+        $options = new ModelOption();
+        $options->setPool($path)
+            ->setPath($path)
+            ->setPrefix($prefix);
 
 
         $builder      = $this->getSchemaBuilder($pool);
@@ -75,7 +79,6 @@ class DTOCommand extends Command
                 sprintf('Query columns are empty, maybe the table `%s` does not exist. You can check it in the database.', $table)
             );
         }
-
 
     }
 
