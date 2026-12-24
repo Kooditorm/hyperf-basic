@@ -14,6 +14,7 @@ namespace Kooditorm\Hyperf\Basic\Command\Generator;
 use Hyperf\Command\Command;
 use Hyperf\Contract\ConfigInterface;
 use Hyperf\Contract\ContainerInterface;
+use Hyperf\Database\Commands\ModelOption;
 use Hyperf\Database\ConnectionResolverInterface;
 use Hyperf\Database\Schema\Builder;
 use Hyperf\Stringable\Str;
@@ -38,21 +39,33 @@ class DTOCommand extends Command
     public function run(InputInterface $input, OutputInterface $output): int
     {
         $this->resolver = $this->container->get(ConnectionResolverInterface::class);
-        $this->config = $this->container->get(ConfigInterface::class);
+        $this->config   = $this->container->get(ConfigInterface::class);
         return parent::run($input, $output);
     }
 
     public function handle(): void
     {
-        $table = $this->input->getArgument('table');
-        $pool  =  $this->input->getOption('pool');
-        $prefix = $this->getOption('prefix', 'prefix', $pool, '');
-        $builder = $this->getSchemaBuilder($pool);
-        $table = Str::replaceFirst($prefix, '', $table);
-        $pureTable = Str::after($table, '.');
+        $table        = $this->input->getArgument('table');
+        $pool         = $this->input->getOption('pool');
+        $prefix       = $this->getOption('prefix', 'prefix', $pool, '');
+        $path = $this->input->getOption('path');
+        if (is_null($path)) {
+            $path = $this->joinPath(
+                (string) $this->config->get('basic.basePath', 'app'),
+                (string) $this->config->get('basic.paths.dto', 'DTO')
+            );
+        } else {
+            $path = $this->joinPath((string) $path);
+        }
+
+
+
+        $builder      = $this->getSchemaBuilder($pool);
+        $table        = Str::replaceFirst($prefix, '', $table);
+        $pureTable    = Str::after($table, '.');
         $databaseName = Str::contains($table, '.') ? Str::before($table, '.') : null;
-        $driver = $this->resolver->connection($pool)->getConfig('driver');
-        $columns = match ($driver) {
+        $driver       = $this->resolver->connection($pool)->getConfig('driver');
+        $columns      = match ($driver) {
             'pgsql' => $this->formatColumns($builder->getColumnTypeListing($table, $databaseName)),
             default => $this->formatColumns($builder->getColumnTypeListing($pureTable, $databaseName)),
         };
@@ -68,7 +81,7 @@ class DTOCommand extends Command
 
     protected function getOption(string $name, string $key, string $pool = 'default', $default = null)
     {
-        $result = $this->input->getOption($name);
+        $result   = $this->input->getOption($name);
         $nonInput = null;
         if (in_array($name, ['force-casts', 'refresh-fillable', 'with-comments', 'with-ide'])) {
             $nonInput = false;
@@ -85,7 +98,6 @@ class DTOCommand extends Command
     }
 
 
-
     protected function configure(): void
     {
         $this->addArgument('table', InputArgument::REQUIRED, 'Which table you want to associated with the Model.');
@@ -93,6 +105,7 @@ class DTOCommand extends Command
         $this->addOption('group', 'g', InputOption::VALUE_OPTIONAL, 'Which group you want the Model belongs to.');
         $this->addOption('pool', 'p', InputOption::VALUE_OPTIONAL, 'Which connection pool you want the Model use.', 'default');
         $this->addOption('prefix', 'P', InputOption::VALUE_OPTIONAL, 'What prefix that you want the Model set.');
+        $this->addOption('path', null, InputOption::VALUE_OPTIONAL, 'The path that you want the Model file to be generated.');
     }
 
 
@@ -104,11 +117,25 @@ class DTOCommand extends Command
     }
 
 
+    protected function joinPath(string ...$paths): string
+    {
+        $parts = [];
+        foreach ($paths as $index => $path) {
+            $path = str_replace(['/', '\\'], DIRECTORY_SEPARATOR, trim($path));
+            $path = $index === 0 ? rtrim($path, DIRECTORY_SEPARATOR) : trim($path, DIRECTORY_SEPARATOR);
+            if ($path !== '') {
+                $parts[] = $path;
+            }
+        }
+
+        return implode(DIRECTORY_SEPARATOR, $parts);
+    }
+
     protected function formatColumns(array $columns): array
     {
         return array_map(function ($item) {
-            $item = array_change_key_case($item, CASE_LOWER);
-            $item['nullable'] = strtoupper((string) ($item['is_nullable'] ?? 'NO')) === 'YES';
+            $item             = array_change_key_case($item, CASE_LOWER);
+            $item['nullable'] = strtoupper((string)($item['is_nullable'] ?? 'NO')) === 'YES';
             return $item;
         }, $columns);
     }

@@ -9,7 +9,7 @@ declare(strict_types=1);
  * @license  https://github.com/Kooditorm/hyperf-basic/blob/master/LICENSE
  */
 return [
-    'basePath'      => BASE_PATH.'/app',
+    'basePath'      => 'app',
     'group'         => ['admin', 'api'],
     'rootNamespace' => 'App\\',
     'paths'         => [
