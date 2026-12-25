@@ -273,7 +273,9 @@ class DTOCommand extends Command
             $title    = $comment === '' ? $name : $comment;
             $nullable = (bool) ($column['nullable'] ?? false);
             $phpType  = $this->mapPhpType((string) ($column['data_type'] ?? 'string'));
-            $required = $function === 'create' && ! $nullable && $this->isColumnRequired($column);
+            $required = in_array($function, ['create', 'update'], true)
+                && ! $nullable
+                && $this->isColumnRequired($column);
 
             $propertyArgs = [
                 sprintf("property: '%s'", $this->escapeString($name)),
