@@ -209,13 +209,7 @@ class DTOCommand extends Command
 
     protected function resolveFunctions(string $group): array
     {
-        $groups = (array) $this->config->get('basic.group', []);
-        if ($group === '') {
-            $group = (string) ($groups[0] ?? 'defult');
-        }
-
-        $functions = (array) $this->config->get("basic.actions.{$group}", []);
-        return $functions === [] ? array_keys($this->getTemplates()) : $functions;
+        return (array) $this->config->get("basic.actions.{$group}", []);
     }
 
     protected function getTemplates(): array
