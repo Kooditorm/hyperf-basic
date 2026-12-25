@@ -23,13 +23,17 @@ return [
     ],
 
     // 按分组配置默认生成的接口动作（对应 create/index/update/remove 等 DTO 模板）
-    'actions' => [
-        'admin' => [
-            'index',
-            'show',
-            'create',
-            'update',
-            'remove'
-        ]
+    'actions'       => [
+        'admin' => ['index', 'show', 'create', 'update', 'remove']
+    ],
+
+
+    // 模板映射：name 为 DTO 名称后缀，method 对应 actions 中的动作，file 为模板文件
+    'templates' => [
+        ['name' => 'list',   'method' => 'index',  'file' => 'index.stub'],
+        ['name' => 'info',   'method' => 'show',   'file' => 'show.stub'],
+        ['name' => 'create', 'method' => 'create', 'file' => 'create.stub'],
+        ['name' => 'update', 'method' => 'update', 'file' => 'update.stub'],
+        ['name' => 'remove', 'method' => 'remove', 'file' => 'remove.stub'],
     ]
 ];

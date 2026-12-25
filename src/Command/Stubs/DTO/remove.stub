@@ -3,11 +3,11 @@ declare(strict_types=1);
 
 namespace %NAMESPACE%;
 
-use Kooditorm\Hyperf\Basic\DTO\DeleteDTO;
+use Kooditorm\Hyperf\Basic\DTO\DeleteDTO as BaseDeleteDTO;
 use Hyperf\Swagger\Annotation\Schema;
 
-#[Schema(title: '%CLASS%RemoveDTO')]
-class %CLASS%RemoveDTO extends DeleteDTO
+#[Schema(title: '%CLASS%')]
+class %CLASS% extends BaseDeleteDTO
 {
 
 }

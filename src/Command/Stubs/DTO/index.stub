@@ -3,11 +3,11 @@ declare(strict_types=1);
 
 namespace %NAMESPACE%;
 
-use Kooditorm\Hyperf\Basic\DTO\ListsDTO;
+use Kooditorm\Hyperf\Basic\DTO\ListsDTO as BaseListsDTO;
 use Hyperf\Swagger\Annotation\Schema;
 
-#[Schema(title: '%CLASS%DTO')]
-class %CLASS%DTO extends ListsDTO
+#[Schema(title: '%CLASS%')]
+class %CLASS% extends BaseListsDTO
 {
 
 }

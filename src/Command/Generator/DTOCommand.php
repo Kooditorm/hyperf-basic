@@ -54,7 +54,6 @@ class DTOCommand extends Command
         $baseDir      = $this->getBaseDir();
         $basePath     = $this->absolutePath((string) $this->config->get('basic.basePath', 'app'), $baseDir);
         $targetDir    = $this->resolveTargetDir($pathOption, $basePath, $baseDir);
-        $namespace    = $this->resolveNamespace($targetDir, $basePath, $baseDir);
 
         $builder      = $this->getSchemaBuilder($pool);
         $table        = Str::replaceFirst($prefix, '', $table);
@@ -75,17 +74,25 @@ class DTOCommand extends Command
 
         $class     = Str::studly(Str::singular($pureTable));
         $functions = $this->resolveFunctions($group);
-        $stubs     = $this->getStubMap();
+        $templates = $this->getTemplates();
 
-        foreach ($functions as $function) {
-            $function = strtolower((string) $function);
-            if (! isset($stubs[$function])) {
+        foreach ($functions as $method) {
+            $method = strtolower((string) $method);
+            $item   = $templates[$method] ?? null;
+            if ($item === null) {
                 continue;
             }
 
-            $file = $targetDir . DIRECTORY_SEPARATOR . $class . $this->getClassSuffix($function) . '.php';
+            $stubPath = $this->getStubPath((string) ($item['file'] ?? ''));
+            if ($stubPath === null || ! is_file($stubPath)) {
+                continue;
+            }
+
+            $dtoDir   = $targetDir . DIRECTORY_SEPARATOR . $class;
+            $dtoClass = Str::studly((string) ($item['name'] ?? $method)) . 'DTO';
+            $file     = $dtoDir . DIRECTORY_SEPARATOR . $dtoClass . '.php';
             $this->mkdir($file);
-            file_put_contents($file, $this->buildClass($stubs[$function], $namespace, $class, $function, $columns));
+            file_put_contents($file, $this->buildClass($stubPath, $this->resolveNamespace($dtoDir, $basePath, $baseDir), $dtoClass, $method, $columns));
             $this->output?->writeln(sprintf('<info>DTO %s was created.</info>', $file));
         }
     }
@@ -202,59 +209,63 @@ class DTOCommand extends Command
 
     protected function resolveFunctions(string $group): array
     {
-        $stubs = $this->getStubMap();
         $groups = (array) $this->config->get('basic.group', []);
         if ($group === '') {
             $group = (string) ($groups[0] ?? 'defult');
         }
 
         $functions = (array) $this->config->get("basic.actions.{$group}", []);
-        return $functions === [] ? array_keys($stubs) : $functions;
+        return $functions === [] ? array_keys($this->getTemplates()) : $functions;
     }
 
-    protected function getStubMap(): array
+    protected function getTemplates(): array
     {
-        return [
-            'create' => 'create.stub',
-            'index'  => 'index.stub',
-            'update' => 'update.stub',
-            'remove' => 'remove.stub',
-        ];
+        $map = [];
+        foreach ((array) $this->config->get('basic.templates', []) as $item) {
+            if (! is_array($item)) {
+                continue;
+            }
+            $method = strtolower((string) ($item['method'] ?? ''));
+            if ($method !== '') {
+                $map[$method] = $item;
+            }
+        }
+
+        return $map;
     }
 
-    protected function getClassSuffix(string $function): string
+    protected function getStubPath(string $file): ?string
     {
-        return match ($function) {
-            'create' => 'CreateDTO',
-            'update' => 'UpdateDTO',
-            'remove' => 'RemoveDTO',
-            default  => 'DTO',
-        };
+        if ($file === '') {
+            return null;
+        }
+
+        $file = str_replace(['/', '\\'], DIRECTORY_SEPARATOR, $file);
+        if ($file[0] === DIRECTORY_SEPARATOR || (strlen($file) > 1 && $file[1] === ':')) {
+            return $file;
+        }
+
+        return __DIR__ . '/../Stubs/DTO' . DIRECTORY_SEPARATOR . $file;
     }
 
-    protected function buildClass(string $stub, string $namespace, string $class, string $function, array $columns): string
+    protected function buildClass(string $stubPath, string $namespace, string $dtoClass, string $method, array $columns): string
     {
-        $template = file_get_contents($this->getStubPath($stub));
+        $template = file_get_contents($stubPath);
         if ($template === false) {
-            throw new RuntimeException(sprintf('DTO stub [%s] was not found.', $stub));
+            throw new RuntimeException(sprintf('DTO stub [%s] was not found.', $stubPath));
         }
         $template = str_replace(["\r\n", "\r"], "\n", $template);
 
-        [$uses, $attributes] = in_array($function, ['create', 'update'], true)
-            ? $this->buildAttributes($columns, $function)
+        [$uses, $attributes] = in_array($method, ['create', 'update'], true)
+            ? $this->buildAttributes($columns, $method)
             : [[], []];
 
         return strtr($template, [
             '%NAMESPACE%' => $namespace,
-            '%CLASS%'     => $class,
+            '%CLASS%'     => $dtoClass,
             '%USES%'      => $uses === [] ? '' : implode("\n", $uses) . "\n",
             '%ATTRIBUTE%' => implode("\n\n    ", $attributes),
         ]);
-    }
-
-    protected function getStubPath(string $stub): string
-    {
-        return __DIR__ . '/../Stubs/DTO/' . $stub;
     }
 
     protected function buildAttributes(array $columns, string $function): array

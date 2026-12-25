@@ -3,12 +3,12 @@ declare(strict_types=1);
 
 namespace %NAMESPACE%;
 
-use Kooditorm\Hyperf\Basic\DTO\CreateDTO;
+use Kooditorm\Hyperf\Basic\DTO\CreateDTO as BaseCreateDTO;
 use Hyperf\Swagger\Annotation\Schema;
 %USES%
 
-#[Schema(title: '%CLASS%CreateDTO')]
-class %CLASS%CreateDTO extends CreateDTO
+#[Schema(title: '%CLASS%')]
+class %CLASS% extends BaseCreateDTO
 {
     %ATTRIBUTE%
 }
