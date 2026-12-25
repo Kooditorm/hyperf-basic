@@ -6,7 +6,7 @@ namespace %NAMESPACE%;
 use Kooditorm\Hyperf\Basic\DTO\DeleteDTO;
 use Hyperf\Swagger\Annotation\Schema;
 
-#[Schema(title: '%CLASS%DTO')]
+#[Schema(title: '%CLASS%RemoveDTO')]
 class %CLASS%RemoveDTO extends DeleteDTO
 {
 

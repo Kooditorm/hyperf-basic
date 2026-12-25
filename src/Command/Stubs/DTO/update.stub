@@ -7,7 +7,7 @@ use Kooditorm\Hyperf\Basic\DTO\UpdateDTO;
 use Hyperf\Swagger\Annotation\Schema;
 %USES%
 
-#[Schema(title: '%CLASS%DTO')]
+#[Schema(title: '%CLASS%UpdateDTO')]
 class %CLASS%UpdateDTO extends UpdateDTO
 {
     %ATTRIBUTE%
