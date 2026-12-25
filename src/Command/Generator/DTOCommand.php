@@ -208,7 +208,7 @@ class DTOCommand extends Command
             $group = (string) ($groups[0] ?? 'admin');
         }
 
-        $functions = (array) $this->config->get("basic.defaultFunction.{$group}", []);
+        $functions = (array) $this->config->get("basic.actions.{$group}", []);
         return $functions === [] ? array_keys($stubs) : $functions;
     }
 
