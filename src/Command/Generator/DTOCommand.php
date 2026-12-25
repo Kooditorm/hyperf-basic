@@ -205,7 +205,7 @@ class DTOCommand extends Command
         $stubs = $this->getStubMap();
         $groups = (array) $this->config->get('basic.group', []);
         if ($group === '') {
-            $group = (string) ($groups[0] ?? 'admin');
+            $group = (string) ($groups[0] ?? 'defult');
         }
 
         $functions = (array) $this->config->get("basic.actions.{$group}", []);
