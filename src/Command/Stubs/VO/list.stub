@@ -1,0 +1,13 @@
+<?php
+declare(strict_types=1);
+
+namespace %NAMESPACE%;
+
+use Kooditorm\Hyperf\Basic\VO\PaginationDTO;
+use Hyperf\Swagger\Annotation\Schema;
+
+#[Schema(title: '%CLASS%')]
+class %CLASS% extends PaginationDTO
+{
+    %ATTRIBUTE%
+}

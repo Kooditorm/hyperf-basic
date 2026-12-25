@@ -11,11 +11,14 @@ declare(strict_types=1);
 
 namespace Kooditorm\Hyperf\Basic\DTO;
 
+use Hyperf\Swagger\Annotation\Property;
 use Kooditorm\Hyperf\Basic\AbstractBaseDTO;
 use Kooditorm\Hyperf\Validation\Annotation\Rules\NotBlank;
 
 class DeleteDTO extends AbstractBaseDTO
 {
+
+    #[Property(property: 'id', title: 'ID', required: ['id'], type: 'integer')]
     #[NotBlank(message: 'id不能空')]
     public int $id;
 }
