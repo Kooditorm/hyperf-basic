@@ -3,11 +3,11 @@ declare(strict_types=1);
 
 namespace %NAMESPACE%;
 
-use Kooditorm\Hyperf\Basic\DTO\ListsDTO as BaseListsDTO;
 use Hyperf\Swagger\Annotation\Schema;
+use Kooditorm\Hyperf\Basic\AbstractBaseVo;
 
-#[Schema(title: '%CLASS%')]
-class %CLASS% extends BaseListsDTO
+#[Schema(title: '%CLASS%', description: '%DESCRIPTION%')]
+class %CLASS% extends AbstractBaseVo
 {
-
+    %ATTRIBUTE%
 }

@@ -13,6 +13,7 @@ namespace Kooditorm\Hyperf\Basic\Tools;
 
 use Hyperf\Contract\ConfigInterface;
 use Hyperf\Contract\ContainerInterface;
+use Hyperf\Database\Connection;
 use Hyperf\Database\ConnectionResolverInterface;
 use Hyperf\Database\Schema\Builder;
 use Hyperf\Stringable\Str;
@@ -91,6 +92,36 @@ class POJO
         };
     }
 
+    /**
+     * 获取表备注，并过滤掉其中的「表」字
+     */
+    public function getTableComment(string $pool, string $table, string $pureTable): string
+    {
+        $conn         = $this->getConnection($pool);
+        $databaseName = Str::contains($table, '.') ? Str::before($table, '.') : null;
+        $tableName    = $conn->getTablePrefix().$pureTable;
+
+        if ($conn->getConfig('driver') === 'pgsql') {
+            $sql      = "select obj_description(c.oid, 'pg_class') as comment from pg_class c join pg_namespace n on n.oid = c.relnamespace where c.relname = ? and n.nspname = ?";
+            $bindings = [$tableName, $databaseName ?? 'public'];
+        } else {
+            /** @var MySqlGrammar $grammar */
+            $grammar  = $conn->getSchemaGrammar();
+            $sql      = $grammar->compileTableComment();
+            $bindings = [$databaseName ?? $conn->getDatabaseName(), $tableName];
+        }
+
+        $rows = $conn->select($sql, $bindings);
+        if ($rows === []) {
+            return '';
+        }
+
+        $row     = (array)$rows[0];
+        $comment = trim((string)($row['comment'] ?? ''));
+
+        return trim(str_replace('表', '', $comment));
+    }
+
 
     public function resolveNamespace(string $targetDir, string $basePath, string $baseDir): string
     {
@@ -114,7 +145,7 @@ class POJO
         return implode('\\', array_filter([$root, ...$parts]));
     }
 
-    public function buildClass(string $stubPath, string $namespace, string $dtoClass, array $uses, array $attributes): string
+    public function buildClass(string $stubPath, string $namespace, string $dtoClass, array $uses, array $attributes, string $description = ''): string
     {
         $template = file_get_contents($stubPath);
         if ($template === false) {
@@ -123,10 +154,11 @@ class POJO
         $template = str_replace(["\r\n", "\r"], "\n", $template);
 
         return strtr($template, [
-            '%NAMESPACE%' => $namespace,
-            '%CLASS%'     => $dtoClass,
-            '%USES%'      => $uses === [] ? '' : implode("\n", $uses)."\n",
-            '%ATTRIBUTE%' => implode("\n\n    ", $attributes),
+            '%NAMESPACE%'   => $namespace,
+            '%CLASS%'       => $dtoClass,
+            '%USES%'        => $uses === [] ? '' : implode("\n", $uses)."\n",
+            '%ATTRIBUTE%'   => implode("\n\n    ", $attributes),
+            '%DESCRIPTION%' => str_replace(['\\', "'", "\r", "\n"], ['\\\\', "\\'", ' ', ' '], $description),
         ]);
     }
 
@@ -138,11 +170,16 @@ class POJO
         }
     }
 
-    protected function getSchemaBuilder(string $poolName): Builder
+    protected function getConnection(string $poolName): Connection
     {
         $conn = $this->resolver->connection($poolName);
         $conn->setSchemaGrammar($conn->withTablePrefix(new MySqlGrammar()));
-        return $conn->getSchemaBuilder();
+        return $conn;
+    }
+
+    protected function getSchemaBuilder(string $poolName): Builder
+    {
+        return $this->getConnection($poolName)->getSchemaBuilder();
     }
 
     protected function formatColumns(array $columns): array

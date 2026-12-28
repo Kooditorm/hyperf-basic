@@ -23,4 +23,13 @@ class MySqlGrammar extends HyperfMySqlGrammar
             parent::compileColumnListing()
         );
     }
+
+    /**
+     * 查询表备注的 SQL
+     */
+    public function compileTableComment(): string
+    {
+        return 'select `table_comment` as `comment` from information_schema.tables where `table_schema` = ? and `table_name` = ?';
+    }
+
 }

@@ -56,8 +56,9 @@ class VOCommand extends Command
             return;
         }
 
-        $class     = Str::studly(Str::singular($pureTable));
-        $templates = $this->getTemplates();
+        $class       = Str::studly(Str::singular($pureTable));
+        $description = $this->pojo->getTableComment($pool, $table, $pureTable);
+        $templates   = $this->getTemplates();
 
         foreach ($templates as $template) {
 
@@ -76,7 +77,7 @@ class VOCommand extends Command
             $namespace = $this->pojo->resolveNamespace($dtoDir, $basePath, $baseDir);
             [$uses, $attributes] = $template === 'vo' ? $this->buildAttributes($columns, $template) : [[], []];
 
-            $codes = $this->pojo->buildClass($stubPath, $namespace, $dtoClass, $uses, $attributes);
+            $codes = $this->pojo->buildClass($stubPath, $namespace, $dtoClass, $uses, $attributes, $description);
 
             file_put_contents($file, $codes);
             $this->output?->writeln(sprintf('<info>VO %s was created.</info>', $file));
