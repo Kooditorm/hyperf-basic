@@ -54,7 +54,7 @@ class POJO
         $pureTable = Str::after($table, '.');
 
 
-        return [$table, $pool, $prefix, $group, $pathOption, $baseDir, $basePath, $targetDir, $pureTable];
+        return [$table, $pool, $group, $baseDir, $basePath, $targetDir, $pureTable];
 
     }
 

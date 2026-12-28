@@ -43,7 +43,7 @@ class DTOCommand extends Command
     {
         $this->resolver = $this->container->get(ConnectionResolverInterface::class);
         $this->config   = $this->container->get(ConfigInterface::class);
-        $this->pojo     = new POJO($this->container, $this->input, $this->output);
+        $this->pojo     = new POJO($this->container, $input, $output);
         return parent::run($input, $output);
     }
 
