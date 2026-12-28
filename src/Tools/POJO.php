@@ -13,7 +13,6 @@ namespace Kooditorm\Hyperf\Basic\Tools;
 
 use Hyperf\Contract\ConfigInterface;
 use Hyperf\Contract\ContainerInterface;
-use Hyperf\Database\Connection;
 use Hyperf\Database\ConnectionResolverInterface;
 use Hyperf\Database\Schema\Builder;
 use Hyperf\Stringable\Str;
@@ -170,7 +169,7 @@ class POJO
         }
     }
 
-    protected function getConnection(string $poolName): Connection
+    protected function getConnection(string $poolName)
     {
         $conn = $this->resolver->connection($poolName);
         $conn->setSchemaGrammar($conn->withTablePrefix(new MySqlGrammar()));
