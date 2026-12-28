@@ -65,6 +65,21 @@ class VOCommand extends Command
             if ($stubPath === null || !is_file($stubPath)) {
                 continue;
             }
+
+            $dtoDir   = $targetDir.DIRECTORY_SEPARATOR.$class;
+            $className = $template === 'vo' ? $class : $class.$template;
+            $dtoClass = Str::studly($className).'VO';
+            $file     = $dtoDir.DIRECTORY_SEPARATOR.$dtoClass.'.php';
+
+            $this->pojo->mkdir($file);
+
+            $namespace = $this->pojo->resolveNamespace($dtoDir, $basePath, $baseDir);
+            [$uses, $attributes] = $template === 'vo' ? $this->buildAttributes($columns, $template) : [[], []];
+
+            $codes = $this->pojo->buildClass($stubPath, $namespace, $dtoClass, $uses, $attributes);
+
+            file_put_contents($file, $codes);
+            $this->output?->writeln(sprintf('<info>VO %s was created.</info>', $file));
         }
     }
 
@@ -82,7 +97,14 @@ class VOCommand extends Command
 
     protected function getTemplates(): array
     {
-        return ['vo', 'list'];
+        return ['vo', 'paginate'];
+    }
+
+    protected function buildAttributes(array $columns, string $function): array
+    {
+        $uses         = [];
+        $attributes   = [];
+        return [$uses, $attributes];
     }
 
 
