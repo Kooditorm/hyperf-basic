@@ -5,9 +5,10 @@ namespace %NAMESPACE%;
 
 use Kooditorm\Hyperf\Basic\VO\PaginationDTO;
 use Hyperf\Swagger\Annotation\Schema;
+%USES%
 
-#[Schema(title: '%CLASS%')]
+#[Schema(title: '%CLASS%', description: '%CLASS%分页列表')]
 class %CLASS% extends PaginationDTO
 {
-    %ATTRIBUTE%
+
 }
