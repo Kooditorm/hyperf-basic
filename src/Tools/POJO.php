@@ -38,7 +38,7 @@ class POJO
     /**
      * @return array
      */
-    public function getParams(): array
+    public function getParams(string $type = ''): array
     {
 
         $table      = (string)$this->input->getArgument('table');
@@ -49,7 +49,7 @@ class POJO
 
         $baseDir   = $this->getBaseDir();
         $basePath  = $this->absolutePath((string)$this->config->get('basic.basePath', 'app'), $baseDir);
-        $targetDir = $this->resolveTargetDir($pathOption, $basePath, $baseDir);
+        $targetDir = $this->resolveTargetDir($pathOption, $basePath, $baseDir, $type);
 
         $table     = Str::replaceFirst($prefix, '', $table);
         $pureTable = Str::after($table, '.');
@@ -192,13 +192,19 @@ class POJO
     }
 
 
-    protected function resolveTargetDir($pathOption, string $basePath, string $baseDir): string
+    protected function resolveTargetDir($pathOption, string $basePath, string $baseDir, string $configKey = ''): string
     {
         if (is_string($pathOption) && $pathOption !== '') {
             return rtrim($this->absolutePath($pathOption, $baseDir), DIRECTORY_SEPARATOR);
         }
 
-        return $this->joinPath($basePath, (string)$this->config->get('basic.paths.dto', 'DTO'));
+        $configPath = '';
+
+        if ($configKey !== '') {
+            $configPath = (string)$this->config->get($configKey, '');
+        }
+
+        return $this->joinPath($basePath, $configPath);
     }
 
 }

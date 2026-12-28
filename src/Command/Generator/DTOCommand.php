@@ -17,7 +17,6 @@ use Hyperf\Contract\ContainerInterface;
 use Hyperf\Database\ConnectionResolverInterface;
 use Hyperf\Stringable\Str;
 use Kooditorm\Hyperf\Basic\Tools\POJO;
-use RuntimeException;
 use Symfony\Component\Console\Input\InputArgument;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;
@@ -48,7 +47,7 @@ class DTOCommand extends Command
     public function handle(): void
     {
         $group = (string)($this->input->getOption('group') ?: '');
-        [$table, $pool, $baseDir, $basePath, $targetDir, $pureTable] = $this->pojo->getParams();
+        [$table, $pool, $baseDir, $basePath, $targetDir, $pureTable] = $this->pojo->getParams('basic.paths.dto');
 
 
         $columns = $this->pojo->getColumns($pool, $table, $pureTable);

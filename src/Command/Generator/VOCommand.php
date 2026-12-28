@@ -46,7 +46,7 @@ class VOCommand extends Command
 
     public function handle(): void
     {
-        [$table, $pool, $baseDir, $basePath, $targetDir, $pureTable] = $this->pojo->getParams();
+        [$table, $pool, $baseDir, $basePath, $targetDir, $pureTable] = $this->pojo->getParams('basic.paths.vo');
 
         $columns = $this->pojo->getColumns($pool, $table, $pureTable);
         if (empty($columns)) {
