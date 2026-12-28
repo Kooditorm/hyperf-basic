@@ -18,6 +18,7 @@ use Hyperf\Database\ConnectionResolverInterface;
 use Hyperf\Database\Schema\Builder;
 use Hyperf\Stringable\Str;
 use Kooditorm\Hyperf\Basic\Libraries\Hyperf\Database\MySqlGrammar;
+use Kooditorm\Hyperf\Basic\Tools\POJO;
 use RuntimeException;
 use Symfony\Component\Console\Input\InputArgument;
 use Symfony\Component\Console\Input\InputInterface;
@@ -30,6 +31,8 @@ class DTOCommand extends Command
 
     protected ?ConfigInterface $config = null;
 
+    protected POJO $pojo;
+
     public function __construct(protected ContainerInterface $container)
     {
         parent::__construct('gen:dto');
@@ -40,31 +43,17 @@ class DTOCommand extends Command
     {
         $this->resolver = $this->container->get(ConnectionResolverInterface::class);
         $this->config   = $this->container->get(ConfigInterface::class);
+        $this->pojo     = new POJO($this->container, $this->input, $this->output);
         return parent::run($input, $output);
     }
 
     public function handle(): void
     {
-        $table        = (string) $this->input->getArgument('table');
-        $pool         = (string) $this->input->getOption('pool');
-        $prefix       = (string) $this->getOption('prefix', 'prefix', $pool, '');
-        $group        = (string) ($this->input->getOption('group') ?: '');
-        $pathOption   = $this->input->getOption('path');
 
-        $baseDir      = $this->getBaseDir();
-        $basePath     = $this->absolutePath((string) $this->config->get('basic.basePath', 'app'), $baseDir);
-        $targetDir    = $this->resolveTargetDir($pathOption, $basePath, $baseDir);
+        [$table, $pool, $group, $baseDir, $basePath, $targetDir, $pureTable] = $this->pojo->getParams();
 
-        $builder      = $this->getSchemaBuilder($pool);
-        $table        = Str::replaceFirst($prefix, '', $table);
-        $pureTable    = Str::after($table, '.');
-        $databaseName = Str::contains($table, '.') ? Str::before($table, '.') : null;
-        $driver       = $this->resolver->connection($pool)->getConfig('driver');
-        $columns      = match ($driver) {
-            'pgsql' => $this->formatColumns($builder->getColumnTypeListing($table, $databaseName)),
-            default => $this->formatColumns($builder->getColumnTypeListing($pureTable, $databaseName)),
-        };
 
+        $columns = $this->pojo->getColumns($pool, $table, $pureTable);
         if (empty($columns)) {
             $this->output?->error(
                 sprintf('Query columns are empty, maybe the table `%s` does not exist. You can check it in the database.', $table)
@@ -77,42 +66,25 @@ class DTOCommand extends Command
         $templates = $this->getTemplates();
 
         foreach ($functions as $method) {
-            $method = strtolower((string) $method);
+            $method = strtolower((string)$method);
             $item   = $templates[$method] ?? null;
             if ($item === null) {
                 continue;
             }
 
-            $stubPath = $this->getStubPath((string) ($item['file'] ?? ''));
-            if ($stubPath === null || ! is_file($stubPath)) {
+            $stubPath = $this->getStubPath((string)($item['file'] ?? ''));
+            if ($stubPath === null || !is_file($stubPath)) {
                 continue;
             }
 
-            $dtoDir   = $targetDir . DIRECTORY_SEPARATOR . $class;
-            $dtoClass = Str::studly((string) ($item['name'] ?? $method)) . 'DTO';
-            $file     = $dtoDir . DIRECTORY_SEPARATOR . $dtoClass . '.php';
+            $dtoDir   = $targetDir.DIRECTORY_SEPARATOR.$class;
+            $dtoClass = Str::studly((string)($item['name'] ?? $method)).'DTO';
+            $file     = $dtoDir.DIRECTORY_SEPARATOR.$dtoClass.'.php';
             $this->mkdir($file);
-            file_put_contents($file, $this->buildClass($stubPath, $this->resolveNamespace($dtoDir, $basePath, $baseDir), $dtoClass, $method, $columns));
+            file_put_contents($file,
+                $this->buildClass($stubPath, $this->resolveNamespace($dtoDir, $basePath, $baseDir), $dtoClass, $method, $columns));
             $this->output?->writeln(sprintf('<info>DTO %s was created.</info>', $file));
         }
-    }
-
-    protected function getOption(string $name, string $key, string $pool = 'default', $default = null)
-    {
-        $result   = $this->input->getOption($name);
-        $nonInput = null;
-        if (in_array($name, ['force-casts', 'refresh-fillable', 'with-comments', 'with-ide'])) {
-            $nonInput = false;
-        }
-        if (in_array($name, ['table-mapping', 'ignore-tables', 'visitors'])) {
-            $nonInput = [];
-        }
-
-        if ($result === $nonInput) {
-            $result = $this->config->get("databases.{$pool}.{$key}", $default);
-        }
-
-        return $result;
     }
 
     protected function configure(): void
@@ -125,73 +97,14 @@ class DTOCommand extends Command
         $this->addOption('path', null, InputOption::VALUE_OPTIONAL, 'The path that you want the Model file to be generated.');
     }
 
-    protected function getSchemaBuilder(string $poolName): Builder
-    {
-        $conn = $this->resolver->connection($poolName);
-        $conn->setSchemaGrammar($conn->withTablePrefix(new MySqlGrammar()));
-        return $conn->getSchemaBuilder();
-    }
-
-    protected function joinPath(string ...$paths): string
-    {
-        $parts = [];
-        foreach ($paths as $index => $path) {
-            $path = str_replace(['/', '\\'], DIRECTORY_SEPARATOR, trim($path));
-            $path = $index === 0 ? rtrim($path, DIRECTORY_SEPARATOR) : trim($path, DIRECTORY_SEPARATOR);
-            if ($path !== '') {
-                $parts[] = $path;
-            }
-        }
-
-        return implode(DIRECTORY_SEPARATOR, $parts);
-    }
-
-    protected function formatColumns(array $columns): array
-    {
-        return array_map(function ($item) {
-            $item             = array_change_key_case($item, CASE_LOWER);
-            $item['nullable'] = strtoupper((string)($item['is_nullable'] ?? 'NO')) === 'YES';
-            return $item;
-        }, $columns);
-    }
-
-    protected function getBaseDir(): string
-    {
-        $base = defined('BASE_PATH') ? (string) BASE_PATH : (string) getcwd();
-
-        return str_replace(['/', '\\'], DIRECTORY_SEPARATOR, $base);
-    }
-
-    protected function absolutePath(string $path, string $baseDir): string
-    {
-        if ($path === '') {
-            return $baseDir;
-        }
-
-        $path = str_replace(['/', '\\'], DIRECTORY_SEPARATOR, trim($path));
-        if ($path[0] === DIRECTORY_SEPARATOR || (strlen($path) > 1 && $path[1] === ':')) {
-            return $path;
-        }
-
-        return $this->joinPath($baseDir, $path);
-    }
-
-    protected function resolveTargetDir($pathOption, string $basePath, string $baseDir): string
-    {
-        if (is_string($pathOption) && $pathOption !== '') {
-            return rtrim($this->absolutePath($pathOption, $baseDir), DIRECTORY_SEPARATOR);
-        }
-
-        return $this->joinPath($basePath, (string) $this->config->get('basic.paths.dto', 'DTO'));
-    }
 
     protected function resolveNamespace(string $targetDir, string $basePath, string $baseDir): string
     {
-        $root = trim((string) $this->config->get('basic.rootNamespace', 'App\\'), '\\');
+        $root     = trim((string)$this->config->get('basic.rootNamespace', 'App\\'), '\\');
         $relative = null;
         foreach ([$basePath, $baseDir] as $anchor) {
             $anchor = rtrim($anchor, DIRECTORY_SEPARATOR);
-            if ($anchor !== '' && ($targetDir === $anchor || str_starts_with($targetDir, $anchor . DIRECTORY_SEPARATOR))) {
+            if ($anchor !== '' && ($targetDir === $anchor || str_starts_with($targetDir, $anchor.DIRECTORY_SEPARATOR))) {
                 $relative = trim(substr($targetDir, strlen($anchor)), DIRECTORY_SEPARATOR);
                 break;
             }
@@ -202,24 +115,24 @@ class DTOCommand extends Command
         }
         $parts = $relative === ''
             ? []
-            : array_map(static fn (string $part): string => Str::studly($part), explode(DIRECTORY_SEPARATOR, $relative));
+            : array_map(static fn(string $part): string => Str::studly($part), explode(DIRECTORY_SEPARATOR, $relative));
 
         return implode('\\', array_filter([$root, ...$parts]));
     }
 
     protected function resolveFunctions(string $group): array
     {
-        return (array) $this->config->get("basic.actions.{$group}", []);
+        return (array)$this->config->get("basic.actions.{$group}", []);
     }
 
     protected function getTemplates(): array
     {
         $map = [];
-        foreach ((array) $this->config->get('basic.templates', []) as $item) {
-            if (! is_array($item)) {
+        foreach ((array)$this->config->get('basic.templates', []) as $item) {
+            if (!is_array($item)) {
                 continue;
             }
-            $method = strtolower((string) ($item['method'] ?? ''));
+            $method = strtolower((string)($item['method'] ?? ''));
             if ($method !== '') {
                 $map[$method] = $item;
             }
@@ -239,7 +152,7 @@ class DTOCommand extends Command
             return $file;
         }
 
-        return __DIR__ . '/../Stubs/DTO' . DIRECTORY_SEPARATOR . $file;
+        return __DIR__.'/../Stubs/DTO'.DIRECTORY_SEPARATOR.$file;
     }
 
     protected function buildClass(string $stubPath, string $namespace, string $dtoClass, string $method, array $columns): string
@@ -257,29 +170,29 @@ class DTOCommand extends Command
         return strtr($template, [
             '%NAMESPACE%' => $namespace,
             '%CLASS%'     => $dtoClass,
-            '%USES%'      => $uses === [] ? '' : implode("\n", $uses) . "\n",
+            '%USES%'      => $uses === [] ? '' : implode("\n", $uses)."\n",
             '%ATTRIBUTE%' => implode("\n\n    ", $attributes),
         ]);
     }
 
     protected function buildAttributes(array $columns, string $function): array
     {
-        $uses = [];
-        $attributes = [];
+        $uses         = [];
+        $attributes   = [];
         $needNotBlank = false;
 
         foreach ($columns as $column) {
-            $name = (string) ($column['column_name'] ?? '');
+            $name = (string)($column['column_name'] ?? '');
             if ($name === '' || $this->isSystemColumn($column)) {
                 continue;
             }
 
-            $comment  = trim((string) ($column['column_comment'] ?? ''));
+            $comment  = trim((string)($column['column_comment'] ?? ''));
             $title    = $comment === '' ? $name : $comment;
-            $nullable = (bool) ($column['nullable'] ?? false);
-            $phpType  = $this->mapPhpType((string) ($column['data_type'] ?? 'string'));
+            $nullable = (bool)($column['nullable'] ?? false);
+            $phpType  = $this->mapPhpType((string)($column['data_type'] ?? 'string'));
             $required = in_array($function, ['create', 'update'], true)
-                && ! $nullable
+                && !$nullable
                 && $this->isColumnRequired($column);
 
             $propertyArgs = [
@@ -291,12 +204,12 @@ class DTOCommand extends Command
                 $propertyArgs[] = sprintf("required: ['%s']", $this->escapeString($name));
             }
 
-            $lines = ['#[Property(' . implode(', ', $propertyArgs) . ')]'];
+            $lines = ['#[Property('.implode(', ', $propertyArgs).')]'];
             if ($required) {
                 $needNotBlank = true;
-                $lines[] = sprintf("#[NotBlank(message: '%s不能为空')]", $this->escapeString($title));
+                $lines[]      = sprintf("#[NotBlank(message: '%s不能为空')]", $this->escapeString($title));
             }
-            $lines[] = sprintf('public %s$%s;', $nullable ? '?' . $phpType . ' ' : $phpType . ' ', $name);
+            $lines[]      = sprintf('public %s$%s;', $nullable ? '?'.$phpType.' ' : $phpType.' ', $name);
             $attributes[] = implode("\n    ", $lines);
         }
 
@@ -312,8 +225,8 @@ class DTOCommand extends Command
 
     protected function isSystemColumn(array $column): bool
     {
-        $name = strtolower((string) ($column['column_name'] ?? ''));
-        $extra = strtolower((string) ($column['extra'] ?? ''));
+        $name  = strtolower((string)($column['column_name'] ?? ''));
+        $extra = strtolower((string)($column['extra'] ?? ''));
 
         return $name === 'id'
             || in_array($name, ['created_at', 'updated_at', 'deleted_at'], true)
@@ -355,7 +268,7 @@ class DTOCommand extends Command
     protected function mkdir(string $file): void
     {
         $dir = dirname($file);
-        if (! is_dir($dir) && ! mkdir($dir, 0755, true) && ! is_dir($dir)) {
+        if (!is_dir($dir) && !mkdir($dir, 0755, true) && !is_dir($dir)) {
             throw new RuntimeException(sprintf('Directory "%s" was not created.', $dir));
         }
     }
