@@ -102,7 +102,7 @@ class POJO
             return $file;
         }
 
-        return __DIR__.'/../Stubs/DTO'.DIRECTORY_SEPARATOR.$file;
+        return __DIR__.'/../Command/Stubs/DTO'.DIRECTORY_SEPARATOR.$file;
     }
 
     public function resolveNamespace(string $targetDir, string $basePath, string $baseDir): string
