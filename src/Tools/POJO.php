@@ -91,19 +91,6 @@ class POJO
         };
     }
 
-    public function getStubPath(string $file): ?string
-    {
-        if ($file === '') {
-            return null;
-        }
-
-        $file = str_replace(['/', '\\'], DIRECTORY_SEPARATOR, $file);
-        if ($file[0] === DIRECTORY_SEPARATOR || (strlen($file) > 1 && $file[1] === ':')) {
-            return $file;
-        }
-
-        return __DIR__.'/../Command/Stubs/DTO'.DIRECTORY_SEPARATOR.$file;
-    }
 
     public function resolveNamespace(string $targetDir, string $basePath, string $baseDir): string
     {

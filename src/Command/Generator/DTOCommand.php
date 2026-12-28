@@ -70,7 +70,7 @@ class DTOCommand extends Command
                 continue;
             }
 
-            $stubPath = $this->pojo->getStubPath((string)($item['file'] ?? ''));
+            $stubPath = $this->getStubPath((string)($item['file'] ?? ''));
             if ($stubPath === null || !is_file($stubPath)) {
                 continue;
             }
@@ -120,6 +120,20 @@ class DTOCommand extends Command
         }
 
         return $map;
+    }
+
+    public function getStubPath(string $file): ?string
+    {
+        if ($file === '') {
+            return null;
+        }
+
+        $file = str_replace(['/', '\\'], DIRECTORY_SEPARATOR, $file);
+        if ($file[0] === DIRECTORY_SEPARATOR || (strlen($file) > 1 && $file[1] === ':')) {
+            return $file;
+        }
+
+        return __DIR__.'/../Stubs/DTO'.DIRECTORY_SEPARATOR.$file;
     }
 
     protected function buildAttributes(array $columns, string $function): array
