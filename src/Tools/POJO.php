@@ -17,6 +17,7 @@ use Hyperf\Database\ConnectionResolverInterface;
 use Hyperf\Database\Schema\Builder;
 use Hyperf\Stringable\Str;
 use Kooditorm\Hyperf\Basic\Libraries\Hyperf\Database\MySqlGrammar;
+use RuntimeException;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
 
@@ -90,6 +91,65 @@ class POJO
         };
     }
 
+    public function getStubPath(string $file): ?string
+    {
+        if ($file === '') {
+            return null;
+        }
+
+        $file = str_replace(['/', '\\'], DIRECTORY_SEPARATOR, $file);
+        if ($file[0] === DIRECTORY_SEPARATOR || (strlen($file) > 1 && $file[1] === ':')) {
+            return $file;
+        }
+
+        return __DIR__.'/../Stubs/DTO'.DIRECTORY_SEPARATOR.$file;
+    }
+
+    public function resolveNamespace(string $targetDir, string $basePath, string $baseDir): string
+    {
+        $root     = trim((string)$this->config->get('basic.rootNamespace', 'App\\'), '\\');
+        $relative = null;
+        foreach ([$basePath, $baseDir] as $anchor) {
+            $anchor = rtrim($anchor, DIRECTORY_SEPARATOR);
+            if ($anchor !== '' && ($targetDir === $anchor || str_starts_with($targetDir, $anchor.DIRECTORY_SEPARATOR))) {
+                $relative = trim(substr($targetDir, strlen($anchor)), DIRECTORY_SEPARATOR);
+                break;
+            }
+        }
+
+        if ($relative === null) {
+            $relative = basename($targetDir);
+        }
+        $parts = $relative === ''
+            ? []
+            : array_map(static fn(string $part): string => Str::studly($part), explode(DIRECTORY_SEPARATOR, $relative));
+
+        return implode('\\', array_filter([$root, ...$parts]));
+    }
+
+    public function buildClass(string $stubPath, string $namespace, string $dtoClass, array $uses, array $attributes): string
+    {
+        $template = file_get_contents($stubPath);
+        if ($template === false) {
+            throw new RuntimeException(sprintf('DTO stub [%s] was not found.', $stubPath));
+        }
+        $template = str_replace(["\r\n", "\r"], "\n", $template);
+
+        return strtr($template, [
+            '%NAMESPACE%' => $namespace,
+            '%CLASS%'     => $dtoClass,
+            '%USES%'      => $uses === [] ? '' : implode("\n", $uses)."\n",
+            '%ATTRIBUTE%' => implode("\n\n    ", $attributes),
+        ]);
+    }
+
+    public function mkdir(string $file): void
+    {
+        $dir = dirname($file);
+        if (!is_dir($dir) && !mkdir($dir, 0755, true) && !is_dir($dir)) {
+            throw new RuntimeException(sprintf('Directory "%s" was not created.', $dir));
+        }
+    }
 
     protected function getSchemaBuilder(string $poolName): Builder
     {

@@ -47,6 +47,25 @@ class VOCommand extends Command
     public function handle(): void
     {
         [$table, $pool, $group, $baseDir, $basePath, $targetDir, $pureTable] = $this->pojo->getParams();
+
+        $columns = $this->pojo->getColumns($pool, $table, $pureTable);
+        if (empty($columns)) {
+            $this->output?->error(
+                sprintf('Query columns are empty, maybe the table `%s` does not exist. You can check it in the database.', $table)
+            );
+            return;
+        }
+
+        $class     = Str::studly(Str::singular($pureTable));
+        $templates = $this->getTemplates();
+
+        foreach ($templates as $template) {
+
+            $stubPath = $this->pojo->getStubPath($template.'.stub');
+            if ($stubPath === null || !is_file($stubPath)) {
+                continue;
+            }
+        }
     }
 
 
@@ -59,4 +78,12 @@ class VOCommand extends Command
         $this->addOption('prefix', 'P', InputOption::VALUE_OPTIONAL, 'What prefix that you want the Model set.');
         $this->addOption('path', null, InputOption::VALUE_OPTIONAL, 'The path that you want the Model file to be generated.');
     }
+
+
+    protected function getTemplates(): array
+    {
+        return ['vo', 'list'];
+    }
+
+
 }
