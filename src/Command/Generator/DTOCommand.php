@@ -47,8 +47,8 @@ class DTOCommand extends Command
 
     public function handle(): void
     {
-
-        [$table, $pool, $group, $baseDir, $basePath, $targetDir, $pureTable] = $this->pojo->getParams();
+        $group = (string)($this->input->getOption('group') ?: '');
+        [$table, $pool, $baseDir, $basePath, $targetDir, $pureTable] = $this->pojo->getParams();
 
 
         $columns = $this->pojo->getColumns($pool, $table, $pureTable);

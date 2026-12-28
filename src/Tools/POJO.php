@@ -44,7 +44,7 @@ class POJO
         $table      = (string)$this->input->getArgument('table');
         $pool       = (string)$this->input->getOption('pool');
         $prefix     = (string)$this->getOption('prefix', 'prefix', $pool, '');
-        $group      = (string)($this->input->getOption('group') ?: '');
+
         $pathOption = $this->input->getOption('path');
 
         $baseDir   = $this->getBaseDir();
@@ -55,7 +55,7 @@ class POJO
         $pureTable = Str::after($table, '.');
 
 
-        return [$table, $pool, $group, $baseDir, $basePath, $targetDir, $pureTable];
+        return [$table, $pool, $baseDir, $basePath, $targetDir, $pureTable];
 
     }
 

@@ -40,13 +40,13 @@ class VOCommand extends Command
     {
         $this->resolver = $this->container->get(ConnectionResolverInterface::class);
         $this->config   = $this->container->get(ConfigInterface::class);
-        $this->pojo     = new POJO($this->container, $this->input, $this->output);
+        $this->pojo     = new POJO($this->container, $input, $output);
         return parent::run($input, $output);
     }
 
     public function handle(): void
     {
-        [$table, $pool, $group, $baseDir, $basePath, $targetDir, $pureTable] = $this->pojo->getParams();
+        [$table, $pool, $baseDir, $basePath, $targetDir, $pureTable] = $this->pojo->getParams();
 
         $columns = $this->pojo->getColumns($pool, $table, $pureTable);
         if (empty($columns)) {
@@ -66,10 +66,10 @@ class VOCommand extends Command
                 continue;
             }
 
-            $dtoDir   = $targetDir.DIRECTORY_SEPARATOR.$class;
+            $dtoDir    = $targetDir.DIRECTORY_SEPARATOR.$class;
             $className = $template === 'vo' ? $class : $class.$template;
-            $dtoClass = Str::studly($className).'VO';
-            $file     = $dtoDir.DIRECTORY_SEPARATOR.$dtoClass.'.php';
+            $dtoClass  = Str::studly($className).'VO';
+            $file      = $dtoDir.DIRECTORY_SEPARATOR.$dtoClass.'.php';
 
             $this->pojo->mkdir($file);
 
@@ -88,7 +88,6 @@ class VOCommand extends Command
     {
         $this->addArgument('table', InputArgument::REQUIRED, 'Which table you want to associated with the Model.');
 
-        $this->addOption('group', 'g', InputOption::VALUE_OPTIONAL, 'Which group you want the Model belongs to.');
         $this->addOption('pool', 'p', InputOption::VALUE_OPTIONAL, 'Which connection pool you want the Model use.', 'default');
         $this->addOption('prefix', 'P', InputOption::VALUE_OPTIONAL, 'What prefix that you want the Model set.');
         $this->addOption('path', null, InputOption::VALUE_OPTIONAL, 'The path that you want the Model file to be generated.');
@@ -102,8 +101,8 @@ class VOCommand extends Command
 
     protected function buildAttributes(array $columns, string $function): array
     {
-        $uses         = [];
-        $attributes   = [];
+        $uses       = [];
+        $attributes = [];
         return [$uses, $attributes];
     }
 
