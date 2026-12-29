@@ -5,6 +5,7 @@ namespace %NAMESPACE%;
 
 use Hyperf\Swagger\Annotation\Schema;
 use Kooditorm\Hyperf\Basic\AbstractBaseVo;
+%USES%
 
 #[Schema(title: '%CLASS%', description: '%DESCRIPTION%信息')]
 class %CLASS% extends AbstractBaseVo

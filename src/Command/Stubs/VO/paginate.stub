@@ -3,15 +3,14 @@ declare(strict_types=1);
 
 namespace %NAMESPACE%;
 
-use Kooditorm\Hyperf\Basic\VO\PaginationVo;
+use Kooditorm\Hyperf\Basic\VO\AbstractPaginateVo;
 use Kooditorm\Hyperf\Basic\Annotations\ViewObject;
 use Hyperf\Swagger\Annotation\Items;
 use Hyperf\Swagger\Annotation\Schema;
 use Hyperf\Swagger\Annotation\Property;
-%USES%
 
-#[Schema(title: '%CLASS%', description: '%CLASS%分页列表')]
-class %CLASS% extends PaginationVo
+#[Schema(title: '%CLASS%', description: '%DESCRIPTION%分页列表')]
+class %CLASS% extends AbstractPaginateVo
 {
        #[Property(description: '列表', type: 'array', items: new Items(ref: %REF%))]
        #[ViewObject(%REF%)]

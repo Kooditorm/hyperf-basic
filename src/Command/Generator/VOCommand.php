@@ -75,7 +75,7 @@ class VOCommand extends Command
             $this->pojo->mkdir($file);
 
             $namespace = $this->pojo->resolveNamespace($dtoDir, $basePath, $baseDir);
-            [$uses, $attributes] = $template === 'vo' ? $this->buildAttributes($columns, $template) : [[], []];
+            [$uses, $attributes] = $template === 'vo' ? $this->buildAttributes($columns) : [[], []];
 
             $replace = [
                 'namespace'   => $namespace,
