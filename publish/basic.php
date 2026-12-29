@@ -13,13 +13,13 @@ return [
     'group'         => ['admin', 'api'],
     'rootNamespace' => 'App\\',
     'paths'         => [
-        'models'       => 'Entities',
-        'repositories' => 'Repositories',
-        'services'     => 'Services',
-        'controllers'  => 'Controllers',
+        'models'       => 'Entity',
+        'repositories' => 'Repository',
+        'services'     => 'Service',
+        'controllers'  => 'Controller',
         'dto'          => 'DTO',
         'vo'           => 'VO',
-        'enums'        => 'Enums',
+        'enums'        => 'Enum',
     ],
 
     // 按分组配置默认生成的接口动作（对应 create/index/update/remove 等 DTO 模板）
