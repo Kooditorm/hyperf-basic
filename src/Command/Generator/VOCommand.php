@@ -68,7 +68,7 @@ class VOCommand extends Command
             }
 
             $dtoDir    = $targetDir.DIRECTORY_SEPARATOR.$class;
-            $className = $template === 'vo' ? $class : $class.$template;
+            $className = $template === 'vo' ? $class : $class.Str::studly($template);
             $dtoClass  = Str::studly($className).'VO';
             $file      = $dtoDir.DIRECTORY_SEPARATOR.$dtoClass.'.php';
 
@@ -147,7 +147,7 @@ class VOCommand extends Command
 
             $lines = ['#[Property('.implode(', ', $propertyArgs).')]'];
 
-            $lines[]      = sprintf('public %s$%s;',  $phpType, $name);
+            $lines[]      = sprintf('public %s$%s;',  $phpType.' ', $name);
             $attributes[] = implode("\n    ", $lines);
         }
 
