@@ -31,8 +31,8 @@ class ControllerCommand extends Command
 
     public function __construct(protected ContainerInterface $container)
     {
-        parent::__construct('gen:dto');
-        $this->setDescription('Create new DTO classes.');
+        parent::__construct('gen:controller');
+        $this->setDescription('Create a new controller class');
     }
 
     public function run(InputInterface $input, OutputInterface $output): int

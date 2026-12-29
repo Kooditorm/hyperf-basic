@@ -33,7 +33,7 @@ class DTOCommand extends Command
     public function __construct(protected ContainerInterface $container)
     {
         parent::__construct('gen:dto');
-        $this->setDescription('Create new DTO classes.');
+        $this->setDescription('Create a new dto class.');
     }
 
     public function run(InputInterface $input, OutputInterface $output): int

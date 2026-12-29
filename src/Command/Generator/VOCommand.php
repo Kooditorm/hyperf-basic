@@ -33,7 +33,8 @@ class VOCommand extends Command
     public function __construct(protected ContainerInterface $container)
     {
         parent::__construct('gen:vo');
-        $this->setDescription('Create new VO classes.');
+
+        $this->setDescription('Create a new vo class .');
     }
 
     public function run(InputInterface $input, OutputInterface $output): int
