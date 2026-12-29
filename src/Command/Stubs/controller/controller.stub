@@ -3,12 +3,18 @@ declare(strict_types=1);
 
 namespace %NAMESPACE%;
 
-use Kooditorm\Hyperf\Basic\DTO\CreateDTO as BaseCreateDTO;
-use Hyperf\Swagger\Annotation\Schema;
+use Kooditorm\Hyperf\Basic\AbstractController;
+use Hyperf\Swagger\Annotation\HyperfServer;
 %USES%
-
-#[Schema(title: '%CLASS%')]
-class %CLASS% extends BaseCreateDTO
+#[HyperfServer('http')]
+#[Controller(prefix: '%PREFIX%')]
+class %CLASS% extends AbstractController
 {
-    %ATTRIBUTE%
+
+    public function __construct(protected %SERVICE_CLASS% $%SERVICE_VAR%)
+    {
+    }
+
+%FUNCTIONS%
+
 }

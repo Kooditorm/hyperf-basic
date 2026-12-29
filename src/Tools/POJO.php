@@ -158,14 +158,22 @@ class POJO
         $description = (string)($replace['description'] ?? '');
         $ref         = (string)($replace['ref'] ?? '');
 
-        return strtr($template, [
+        $map = [
             '%NAMESPACE%'   => (string)($replace['namespace'] ?? ''),
             '%CLASS%'       => (string)($replace['dtoClass'] ?? ''),
             '%USES%'        => $uses === [] ? '' : implode("\n", $uses)."\n",
             '%ATTRIBUTE%'   => implode("\n\n    ", $attributes),
             '%DESCRIPTION%' => $this->escapeString($description),
-            '%REF%'         => $ref
-        ]);
+            '%REF%'         => $ref,
+        ];
+
+        foreach ($replace as $key => $value) {
+            if (is_string($key) && str_starts_with($key, '%') && str_ends_with($key, '%')) {
+                $map[$key] = is_array($value) ? implode("\n", $value) : (string)$value;
+            }
+        }
+
+        return strtr($template, $map);
     }
 
     public function escapeString(string $value): string
