@@ -116,7 +116,7 @@ abstract class AbstractBaseService
      * @throws NotFoundExceptionInterface
      * @throws RepositoryException
      */
-    public function delete(DeleteDTO $dto): bool
+    public function remove(DeleteDTO $dto): bool
     {
         $data = $dto->toArray();
         if (empty($data['id'])) {
