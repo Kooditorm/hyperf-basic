@@ -32,8 +32,9 @@ class ControllerCommand extends Command
 
     public function __construct(protected ContainerInterface $container)
     {
-        parent::__construct('gen:controller');
+        parent::__construct('make:controller');
         $this->setDescription('Create a new controller class');
+
     }
 
     public function run(InputInterface $input, OutputInterface $output): int
