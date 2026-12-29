@@ -202,6 +202,59 @@ class POJO
         }
     }
 
+
+    public function getBaseDir(): string
+    {
+        $base = defined('BASE_PATH') ? (string)BASE_PATH : (string)getcwd();
+
+        return str_replace(['/', '\\'], DIRECTORY_SEPARATOR, $base);
+    }
+
+
+    public function absolutePath(string $path, string $baseDir): string
+    {
+        if ($path === '') {
+            return $baseDir;
+        }
+
+        $path = str_replace(['/', '\\'], DIRECTORY_SEPARATOR, trim($path));
+        if ($path[0] === DIRECTORY_SEPARATOR || (strlen($path) > 1 && $path[1] === ':')) {
+            return $path;
+        }
+
+        return $this->joinPath($baseDir, $path);
+    }
+
+
+    public function resolveTargetDir($pathOption, string $basePath, string $baseDir, string $configKey = ''): string
+    {
+        if (is_string($pathOption) && $pathOption !== '') {
+            return rtrim($this->absolutePath($pathOption, $baseDir), DIRECTORY_SEPARATOR);
+        }
+
+        $configPath = '';
+
+        if ($configKey !== '') {
+            $configPath = (string)$this->config->get($configKey, '');
+        }
+
+        return $this->joinPath($basePath, $configPath);
+    }
+
+    protected function joinPath(string ...$paths): string
+    {
+        $parts = [];
+        foreach ($paths as $index => $path) {
+            $path = str_replace(['/', '\\'], DIRECTORY_SEPARATOR, trim($path));
+            $path = $index === 0 ? rtrim($path, DIRECTORY_SEPARATOR) : trim($path, DIRECTORY_SEPARATOR);
+            if ($path !== '') {
+                $parts[] = $path;
+            }
+        }
+
+        return implode(DIRECTORY_SEPARATOR, $parts);
+    }
+
     protected function getConnection(string $poolName)
     {
         $conn = $this->resolver->connection($poolName);
@@ -223,57 +276,6 @@ class POJO
         }, $columns);
     }
 
-    protected function getBaseDir(): string
-    {
-        $base = defined('BASE_PATH') ? (string)BASE_PATH : (string)getcwd();
 
-        return str_replace(['/', '\\'], DIRECTORY_SEPARATOR, $base);
-    }
-
-
-    protected function absolutePath(string $path, string $baseDir): string
-    {
-        if ($path === '') {
-            return $baseDir;
-        }
-
-        $path = str_replace(['/', '\\'], DIRECTORY_SEPARATOR, trim($path));
-        if ($path[0] === DIRECTORY_SEPARATOR || (strlen($path) > 1 && $path[1] === ':')) {
-            return $path;
-        }
-
-        return $this->joinPath($baseDir, $path);
-    }
-
-
-    protected function joinPath(string ...$paths): string
-    {
-        $parts = [];
-        foreach ($paths as $index => $path) {
-            $path = str_replace(['/', '\\'], DIRECTORY_SEPARATOR, trim($path));
-            $path = $index === 0 ? rtrim($path, DIRECTORY_SEPARATOR) : trim($path, DIRECTORY_SEPARATOR);
-            if ($path !== '') {
-                $parts[] = $path;
-            }
-        }
-
-        return implode(DIRECTORY_SEPARATOR, $parts);
-    }
-
-
-    protected function resolveTargetDir($pathOption, string $basePath, string $baseDir, string $configKey = ''): string
-    {
-        if (is_string($pathOption) && $pathOption !== '') {
-            return rtrim($this->absolutePath($pathOption, $baseDir), DIRECTORY_SEPARATOR);
-        }
-
-        $configPath = '';
-
-        if ($configKey !== '') {
-            $configPath = (string)$this->config->get($configKey, '');
-        }
-
-        return $this->joinPath($basePath, $configPath);
-    }
 
 }

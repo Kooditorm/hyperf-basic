@@ -16,7 +16,9 @@ use Hyperf\Contract\ConfigInterface;
 use Hyperf\Contract\ContainerInterface;
 use Hyperf\Database\ConnectionResolverInterface;
 use Kooditorm\Hyperf\Basic\Tools\POJO;
+use Symfony\Component\Console\Input\InputArgument;
 use Symfony\Component\Console\Input\InputInterface;
+use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
 
 class ControllerCommand extends Command
@@ -41,9 +43,25 @@ class ControllerCommand extends Command
         return parent::run($input, $output);
     }
 
-    public function handle():void
+    public function handle(): void
     {
         $group = (string)($this->input->getOption('group') ?: '');
-        [$table, $pool, $baseDir, $basePath, $targetDir, $pureTable] = $this->pojo->getParams('basic.paths.controller');
+        $table = (string)$this->input->getArgument('table');
+
+        $pathOption = $this->input->getOption('path');
+
+        $baseDir   = $this->pojo->getBaseDir();
+        $basePath  = $this->pojo->absolutePath((string)$this->config->get('basic.basePath', 'app'), $baseDir);
+        $targetDir = $this->pojo->resolveTargetDir($pathOption, $basePath, $baseDir, 'basic.paths.controller');
+
     }
+
+    protected function configure(): void
+    {
+        $this->addArgument('table', InputArgument::REQUIRED, 'Which table you want to associated with the Model.');
+
+        $this->addOption('group', 'g', InputOption::VALUE_OPTIONAL, 'Which group you want the Model belongs to.');
+        $this->addOption('path', null, InputOption::VALUE_OPTIONAL, 'The path that you want the Model file to be generated.');
+    }
+
 }
