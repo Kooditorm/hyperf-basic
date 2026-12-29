@@ -82,7 +82,13 @@ class DTOCommand extends Command
 
             $namespace = $this->pojo->resolveNamespace($dtoDir, $basePath, $baseDir);
             [$uses, $attributes] = in_array($method, ['create', 'update'], true) ? $this->buildAttributes($columns, $method) : [[], []];
-            $codes = $this->pojo->buildClass($stubPath, $namespace, $dtoClass, $uses, $attributes);
+            $replace = [
+                'namespace'  => $namespace,
+                'dtoClass'   => $dtoClass,
+                'uses'       => $uses,
+                'attributes' => $attributes
+            ];
+            $codes   = $this->pojo->buildClass($stubPath, $replace);
 
             file_put_contents($file, $codes);
             $this->output?->writeln(sprintf('<info>DTO %s was created.</info>', $file));
@@ -150,24 +156,24 @@ class DTOCommand extends Command
             $comment  = trim((string)($column['column_comment'] ?? ''));
             $title    = $comment === '' ? $name : $comment;
             $nullable = (bool)($column['nullable'] ?? false);
-            $phpType  = $this->mapPhpType((string)($column['data_type'] ?? 'string'));
+            $phpType  = $this->pojo->mapPhpType((string)($column['data_type'] ?? 'string'));
             $required = in_array($function, ['create', 'update'], true)
                 && !$nullable
                 && $this->isColumnRequired($column);
 
             $propertyArgs = [
-                sprintf("property: '%s'", $this->escapeString($name)),
-                sprintf("title: '%s'", $this->escapeString($title)),
-                sprintf("type: '%s'", $this->mapSwaggerType($phpType)),
+                sprintf("property: '%s'", $this->pojo->escapeString($name)),
+                sprintf("title: '%s'", $this->pojo->escapeString($title)),
+                sprintf("type: '%s'", $this->pojo->mapSwaggerType($phpType)),
             ];
             if ($required) {
-                $propertyArgs[] = sprintf("required: ['%s']", $this->escapeString($name));
+                $propertyArgs[] = sprintf("required: ['%s']", $this->pojo->escapeString($name));
             }
 
             $lines = ['#[Property('.implode(', ', $propertyArgs).')]'];
             if ($required) {
                 $needNotBlank = true;
-                $lines[]      = sprintf("#[NotBlank(message: '%s不能为空')]", $this->escapeString($title));
+                $lines[]      = sprintf("#[NotBlank(message: '%s不能为空')]", $this->pojo->escapeString($title));
             }
             $lines[]      = sprintf('public %s$%s;', $nullable ? '?'.$phpType.' ' : $phpType.' ', $name);
             $attributes[] = implode("\n    ", $lines);
@@ -200,28 +206,4 @@ class DTOCommand extends Command
         return $default === null || $default === '';
     }
 
-    protected function mapPhpType(string $dataType): string
-    {
-        return match (strtolower($dataType)) {
-            'tinyint', 'smallint', 'mediumint', 'int', 'integer', 'bigint' => 'int',
-            'float', 'double', 'decimal' => 'float',
-            'bool', 'boolean' => 'bool',
-            default => 'string',
-        };
-    }
-
-    protected function mapSwaggerType(string $phpType): string
-    {
-        return match ($phpType) {
-            'int' => 'integer',
-            'float' => 'number',
-            'bool' => 'boolean',
-            default => 'string',
-        };
-    }
-
-    protected function escapeString(string $value): string
-    {
-        return str_replace(['\\', "'", "\r", "\n"], ['\\\\', "\\'", ' ', ' '], $value);
-    }
 }

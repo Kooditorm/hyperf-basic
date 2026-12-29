@@ -77,7 +77,15 @@ class VOCommand extends Command
             $namespace = $this->pojo->resolveNamespace($dtoDir, $basePath, $baseDir);
             [$uses, $attributes] = $template === 'vo' ? $this->buildAttributes($columns, $template) : [[], []];
 
-            $codes = $this->pojo->buildClass($stubPath, $namespace, $dtoClass, $uses, $attributes, $description);
+            $replace = [
+                'namespace'   => $namespace,
+                'dtoClass'    => $dtoClass,
+                'uses'        => $uses,
+                'attributes'  => $attributes,
+                'description' => $description,
+                'ref'         => $class.'Vo'
+            ];
+            $codes = $this->pojo->buildClass($stubPath, $replace);
 
             file_put_contents($file, $codes);
             $this->output?->writeln(sprintf('<info>VO %s was created.</info>', $file));
@@ -115,10 +123,39 @@ class VOCommand extends Command
         return __DIR__.'/../Stubs/VO'.DIRECTORY_SEPARATOR.$file;
     }
 
-    protected function buildAttributes(array $columns, string $function): array
+    protected function buildAttributes(array $columns): array
     {
         $uses       = [];
         $attributes = [];
+
+        foreach ($columns as $column) {
+
+            $name = (string)($column['column_name'] ?? '');
+            if ($name === '') {
+                continue;
+            }
+
+            $comment  = trim((string)($column['column_comment'] ?? ''));
+            $title    = $comment === '' ? $name : $comment;
+            $phpType  = $this->pojo->mapPhpType((string)($column['data_type'] ?? 'string'));
+
+            $propertyArgs = [
+                sprintf("property: '%s'", $this->pojo->escapeString($name)),
+                sprintf("title: '%s'", $this->pojo->escapeString($title)),
+                sprintf("type: '%s'", $this->pojo->mapSwaggerType($phpType)),
+            ];
+
+            $lines = ['#[Property('.implode(', ', $propertyArgs).')]'];
+
+            $lines[]      = sprintf('public %s$%s;',  $phpType, $name);
+            $attributes[] = implode("\n    ", $lines);
+        }
+
+        if ($attributes !== []) {
+            $uses[] = 'use Hyperf\Swagger\Annotation\Property;';
+        }
+
+
         return [$uses, $attributes];
     }
 

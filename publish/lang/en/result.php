@@ -10,13 +10,13 @@ declare(strict_types=1);
  */
 
 return [
-    'success' => 'Success',
-    'fail' => 'Failed',
-    'unauthorized' => 'Unauthorized',
-    'forbidden' => 'Forbidden',
-    'not_found' => 'Not Found',
+    'success'            => 'Success',
+    'fail'               => 'Failed',
+    'unauthorized'       => 'Unauthorized',
+    'forbidden'          => 'Forbidden',
+    'not_found'          => 'Not Found',
     'method_not_allowed' => 'Method Not Allowed',
-    'not_acceptable' => 'Not Acceptable',
-    'conflict' => 'Validation Failed',
-    'disabled' => 'Disabled',
+    'not_acceptable'     => 'Not Acceptable',
+    'conflict'           => 'Validation Failed',
+    'disabled'           => 'Disabled',
 ];

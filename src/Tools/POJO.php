@@ -36,6 +36,7 @@ class POJO
     }
 
     /**
+     * @param  string  $type
      * @return array
      */
     public function getParams(string $type = ''): array
@@ -144,7 +145,7 @@ class POJO
         return implode('\\', array_filter([$root, ...$parts]));
     }
 
-    public function buildClass(string $stubPath, string $namespace, string $dtoClass, array $uses, array $attributes, string $description = ''): string
+    public function buildClass(string $stubPath, array $replace = []): string
     {
         $template = file_get_contents($stubPath);
         if ($template === false) {
@@ -152,13 +153,45 @@ class POJO
         }
         $template = str_replace(["\r\n", "\r"], "\n", $template);
 
+        $uses        = (array)($replace['uses'] ?? []);
+        $attributes  = (array)($replace['attributes'] ?? []);
+        $description = (string)($replace['description'] ?? '');
+        $ref         = (string)($replace['ref'] ?? '');
+
         return strtr($template, [
-            '%NAMESPACE%'   => $namespace,
-            '%CLASS%'       => $dtoClass,
+            '%NAMESPACE%'   => (string)($replace['namespace'] ?? ''),
+            '%CLASS%'       => (string)($replace['dtoClass'] ?? ''),
             '%USES%'        => $uses === [] ? '' : implode("\n", $uses)."\n",
             '%ATTRIBUTE%'   => implode("\n\n    ", $attributes),
-            '%DESCRIPTION%' => str_replace(['\\', "'", "\r", "\n"], ['\\\\', "\\'", ' ', ' '], $description),
+            '%DESCRIPTION%' => $this->escapeString($description),
+            '%REF%'         => $ref
         ]);
+    }
+
+    public function escapeString(string $value): string
+    {
+        return str_replace(['\\', "'", "\r", "\n"], ['\\\\', "\\'", ' ', ' '], $value);
+    }
+
+
+    public function mapPhpType(string $dataType): string
+    {
+        return match (strtolower($dataType)) {
+            'tinyint', 'smallint', 'mediumint', 'int', 'integer', 'bigint' => 'int',
+            'float', 'double', 'decimal' => 'float',
+            'bool', 'boolean' => 'bool',
+            default => 'string',
+        };
+    }
+
+    public function mapSwaggerType(string $phpType): string
+    {
+        return match ($phpType) {
+            'int' => 'integer',
+            'float' => 'number',
+            'bool' => 'boolean',
+            default => 'string',
+        };
     }
 
     public function mkdir(string $file): void
