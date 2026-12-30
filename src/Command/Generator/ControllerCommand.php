@@ -50,6 +50,8 @@ class ControllerCommand extends Command
         $group = strtolower(trim((string)($this->input->getOption('group') ?: '')));
         [$table, $pool, $baseDir, $basePath, $targetDir, $pureTable] = $this->pojo->getParams('basic.paths.controller');
 
+        $targetDir = !empty($group) ? $targetDir.DIRECTORY_SEPARATOR.Str::studly($group) : $targetDir;
+
         $stubPath = $this->getStubPath('controller.stub');
         if ($stubPath === null || !is_file($stubPath)) {
             $this->output?->error(sprintf('Controller stub [%s] was not found.', $stubPath ?? ''));
@@ -64,12 +66,8 @@ class ControllerCommand extends Command
 
         $templates = $this->getTemplates();
         $actions   = $this->resolveFunctions($group);
-        if ($actions === []) {
-            $actions = array_keys($templates);
-        }
-        $actions = array_values(array_unique(array_map(static fn($item) => strtolower((string)$item), $actions)));
 
-        $prefix       = $this->resolvePrefix($group, $pureTable);
+        $swaggerSer   = $this->resolveSwaggerSer($group, $pureTable);
         $serviceDir   = $this->pojo->resolveTargetDir(null, $basePath, $baseDir, 'basic.paths.service');
         $serviceClass = $class.'Service';
         $serviceVar   = Str::camel($class).'Service';
@@ -84,6 +82,7 @@ class ControllerCommand extends Command
             $basePath,
             $baseDir
         );
+
 
         $uses      = [
             'use Hyperf\HttpServer\Annotation\Controller;',
@@ -107,7 +106,7 @@ class ControllerCommand extends Command
                 $dtoClass,
                 $voNs,
                 $serviceVar,
-                $prefix
+                $swaggerSer
             );
             if ($method === null) {
                 continue;
@@ -129,7 +128,7 @@ class ControllerCommand extends Command
             'namespace'       => $this->pojo->resolveNamespace($targetDir, $basePath, $baseDir),
             'dtoClass'        => $controllerClass,
             'uses'            => $uses,
-            '%PREFIX%'        => $prefix,
+            '%SWAGGER_SER%'   => $swaggerSer,
             '%SERVICE_CLASS%' => $serviceClass,
             '%SERVICE_VAR%'   => $serviceVar,
             '%FUNCTIONS%'     => implode("\n\n", $functions),
@@ -173,17 +172,52 @@ class ControllerCommand extends Command
     protected function getMethodMeta(): array
     {
         return [
-            'index'  => ['route' => 'GetMapping', 'swagger' => 'Get', 'path' => 'index', 'service' => 'lists', 'summary' => '{desc}列表', 'response' => 'paginate'],
-            'info'   => ['route' => 'GetMapping', 'swagger' => 'Get', 'path' => 'info', 'service' => 'info', 'summary' => '{desc}详情', 'response' => 'vo'],
-            'create' => ['route' => 'PostMapping', 'swagger' => 'Post', 'path' => 'create', 'service' => 'create', 'summary' => '创建{desc}', 'response' => 'bool'],
-            'update' => ['route' => 'PutMapping', 'swagger' => 'Put', 'path' => 'update', 'service' => 'update', 'summary' => '更新{desc}', 'response' => 'bool'],
-            'remove' => ['route' => 'DeleteMapping', 'swagger' => 'Delete', 'path' => 'remove', 'service' => 'remove', 'summary' => '删除{desc}', 'response' => 'bool'],
+            'index'  => [
+                'route'    => 'GetMapping',
+                'swagger'  => 'Get',
+                'path'     => 'index',
+                'service'  => 'lists',
+                'summary'  => '{desc}列表',
+                'response' => 'paginate'
+            ],
+            'info'   => [
+                'route'    => 'GetMapping',
+                'swagger'  => 'Get',
+                'path'     => 'info',
+                'service'  => 'info',
+                'summary'  => '{desc}详情',
+                'response' => 'vo'
+            ],
+            'create' => [
+                'route'    => 'PostMapping',
+                'swagger'  => 'Post',
+                'path'     => 'create',
+                'service'  => 'create',
+                'summary'  => '创建{desc}',
+                'response' => 'bool'
+            ],
+            'update' => [
+                'route'    => 'PutMapping',
+                'swagger'  => 'Put',
+                'path'     => 'update',
+                'service'  => 'update',
+                'summary'  => '更新{desc}',
+                'response' => 'bool'
+            ],
+            'remove' => [
+                'route'    => 'DeleteMapping',
+                'swagger'  => 'Delete',
+                'path'     => 'remove',
+                'service'  => 'remove',
+                'summary'  => '删除{desc}',
+                'response' => 'bool'
+            ],
         ];
     }
 
-    protected function resolvePrefix(string $group, string $pureTable): string
+    protected function resolveSwaggerSer(string $group, string $pureTable): string
     {
-        $uri = Str::snake(Str::singular($pureTable));
+        $uri   = Str::snake(Str::singular($pureTable));
         $group = trim($group, '/');
 
         return $group === '' ? '/'.$uri : '/'.$group.'/'.$uri;
@@ -199,9 +233,9 @@ class ControllerCommand extends Command
         string $serviceVar,
         string $prefix
     ): ?array {
-        $routeAnnotation  = (string)$meta['route'];
+        $routeAnnotation   = (string)$meta['route'];
         $swaggerAnnotation = (string)$meta['swagger'];
-        $uses = [
+        $uses              = [
             'use Hyperf\HttpServer\Annotation\\'.$routeAnnotation.';',
             'use Hyperf\Swagger\Annotation\\'.$swaggerAnnotation.';',
             'use Kooditorm\Hyperf\Basic\Result;',
@@ -210,8 +244,8 @@ class ControllerCommand extends Command
         $responseType = (string)$meta['response'];
         $voClass      = match ($responseType) {
             'paginate' => $class.'PaginateVO',
-            'vo'       => $class.'VO',
-            default    => '',
+            'vo' => $class.'VO',
+            default => '',
         };
 
         if ($voClass !== '') {

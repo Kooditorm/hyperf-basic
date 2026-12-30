@@ -6,8 +6,9 @@ namespace %NAMESPACE%;
 use Kooditorm\Hyperf\Basic\AbstractController;
 use Hyperf\Swagger\Annotation\HyperfServer;
 %USES%
+
 #[HyperfServer('http')]
-#[Controller(prefix: '%PREFIX%')]
+%SWAGGER_SER%
 class %CLASS% extends AbstractController
 {
 
@@ -15,6 +16,6 @@ class %CLASS% extends AbstractController
     {
     }
 
-%FUNCTIONS%
+    %FUNCTIONS%
 
 }
