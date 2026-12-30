@@ -67,7 +67,7 @@ class ControllerCommand extends Command
         $templates = $this->getTemplates();
         $actions   = $this->resolveFunctions($group);
 
-        $swaggerSer   = $this->resolveSwaggerSer($group, $pureTable);
+        $swaggerSer   = $this->resolveSwaggerSer($group);
         $serviceDir   = $this->pojo->resolveTargetDir(null, $basePath, $baseDir, 'basic.paths.service');
         $serviceClass = $class.'Service';
         $serviceVar   = Str::camel($class).'Service';
@@ -84,10 +84,15 @@ class ControllerCommand extends Command
         );
 
 
-        $uses      = [
+        $uses = [
             'use Hyperf\HttpServer\Annotation\Controller;',
             'use '.$serviceNs.'\\'.$serviceClass.';',
         ];
+
+        if (!empty($swaggerSer)) {
+            $uses[] = 'use Kooditorm\Hyperf\Basic\Annotations\Swagger\SwaggerService;';
+        }
+
         $functions = [];
         $meta      = $this->getMethodMeta();
 
@@ -215,12 +220,9 @@ class ControllerCommand extends Command
         ];
     }
 
-    protected function resolveSwaggerSer(string $group, string $pureTable): string
+    protected function resolveSwaggerSer(string $group): string
     {
-        $uri   = Str::snake(Str::singular($pureTable));
-        $group = trim($group, '/');
-
-        return $group === '' ? '/'.$uri : '/'.$group.'/'.$uri;
+        return $group === '' ? '' : "#[SwaggerService('".$group."')]";
     }
 
     protected function buildMethod(
