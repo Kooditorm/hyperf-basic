@@ -51,12 +51,7 @@ class ControllerCommand extends Command
         [$table, $pool, $baseDir, $basePath, $targetDir, $pureTable] = $this->pojo->getParams('basic.paths.controller');
 
         $columns = $this->pojo->getColumns($pool, $table, $pureTable);
-        if (empty($columns)) {
-            $this->output?->error(
-                sprintf('Query columns are empty, maybe the table `%s` does not exist. You can check it in the database.', $table)
-            );
-            return;
-        }
+
 
         $stubPath = $this->getStubPath('controller.stub');
         if ($stubPath === null || !is_file($stubPath)) {
