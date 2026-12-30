@@ -22,6 +22,8 @@ use PhpParser\NodeTraverser;
 use PhpParser\NodeVisitor\CloningVisitor;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
+use Symfony\Component\Console\Exception\InvalidArgumentException;
+use Symfony\Component\Console\Input\InputArgument;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
@@ -48,20 +50,25 @@ class ModelCommand extends HyperfModelCommand
 
     public function handle()
     {
-        $table  = $this->input->getArgument('table');
+        $table = $this->input->getArgument('table');
+        if ($table === null || $table === '') {
+            throw new InvalidArgumentException('The table argument is required.');
+        }
+
         $pool   = (string)($this->input->getOption('pool') ?: 'default');
         $option = $this->buildOption($pool);
 
-        if ($table) {
-            $this->createModel((string)$table, $option);
-        } else {
-            $this->createModels($option);
-        }
+        $this->createModel((string)$table, $option);
     }
 
     protected function configure()
     {
         parent::configure();
+
+        $arguments = $this->getDefinition()->getArguments();
+        $arguments['table'] = new InputArgument('table', InputArgument::REQUIRED, 'Which table you want to associated with the Model.');
+        $this->getDefinition()->setArguments($arguments);
+
         $this->addOption('auth', 'a', InputOption::VALUE_NONE, 'Whether the model extends AuthEntity.');
     }
 
