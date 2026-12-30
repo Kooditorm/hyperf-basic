@@ -50,9 +50,6 @@ class ControllerCommand extends Command
         $group = strtolower(trim((string)($this->input->getOption('group') ?: '')));
         [$table, $pool, $baseDir, $basePath, $targetDir, $pureTable] = $this->pojo->getParams('basic.paths.controller');
 
-        $columns = $this->pojo->getColumns($pool, $table, $pureTable);
-
-
         $stubPath = $this->getStubPath('controller.stub');
         if ($stubPath === null || !is_file($stubPath)) {
             $this->output?->error(sprintf('Controller stub [%s] was not found.', $stubPath ?? ''));
