@@ -74,8 +74,7 @@ class ModelCommand extends HyperfModelCommand
 
     protected function buildOption(string $pool): ModelOption
     {
-        $this->auth = (bool)$this->input->getOption('auth')
-            || (bool)$this->config->get('basic.model.auth', false);
+        $this->auth = (bool)$this->input->getOption('auth');
 
         $inheritance = (string)($this->input->getOption('inheritance') ?: '');
         if ($inheritance === '') {
@@ -91,6 +90,12 @@ class ModelCommand extends HyperfModelCommand
             $uses = (string)$this->config->get('basic.model.uses', '');
         }
 
+        // 默认按表结构刷新 $fillable，避免新增字段后 mass assignment 报 Add [xxx] to fillable property
+        $refreshFillable = $this->config->get('basic.model.refresh_fillable');
+        if ($refreshFillable === null) {
+            $refreshFillable = $this->getOption('refresh-fillable', 'commands.gen:model.refresh_fillable', $pool, true);
+        }
+
         $option = new ModelOption();
         $option->setPool($pool)
             ->setPath($this->resolveModelDir())
@@ -98,7 +103,7 @@ class ModelCommand extends HyperfModelCommand
             ->setInheritance($inheritance)
             ->setUses($uses)
             ->setForceCasts((bool)$this->getOption('force-casts', 'commands.gen:model.force_casts', $pool, false))
-            ->setRefreshFillable((bool)$this->getOption('refresh-fillable', 'commands.gen:model.refresh_fillable', $pool, false))
+            ->setRefreshFillable((bool)$refreshFillable)
             ->setTableMapping((array)$this->getOption('table-mapping', 'commands.gen:model.table_mapping', $pool, []))
             ->setIgnoreTables((array)$this->getOption('ignore-tables', 'commands.gen:model.ignore_tables', $pool, []))
             ->setWithComments((bool)$this->getOption('with-comments', 'commands.gen:model.with_comments', $pool, false))
