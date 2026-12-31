@@ -95,7 +95,6 @@ class ControllerCommand extends Command
 
 
         $uses = [
-            'use Hyperf\HttpServer\Annotation\Controller;',
             'use '.$serviceNs.'\\'.$serviceClass.';',
         ];
 
