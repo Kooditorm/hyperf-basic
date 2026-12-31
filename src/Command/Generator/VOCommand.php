@@ -90,7 +90,7 @@ class VOCommand extends Command
                 'uses'        => $uses,
                 'attributes'  => $attributes,
                 'description' => $description,
-                'ref'         => $dtoClass.'::class'
+                'ref'         => $class.'VO::class'
             ];
             $codes = $this->pojo->buildClass($stubPath, $replace);
 
