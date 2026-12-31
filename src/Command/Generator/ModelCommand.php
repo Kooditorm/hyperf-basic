@@ -39,7 +39,7 @@ class ModelCommand extends HyperfModelCommand
     {
         parent::__construct($container);
         $this->setName('make:model');
-        $this->setDescription('Create a new model class according to basic config.');
+        $this->setDescription('Create a new model class .');
     }
 
     public function run(InputInterface $input, OutputInterface $output): int
@@ -48,7 +48,7 @@ class ModelCommand extends HyperfModelCommand
         return parent::run($input, $output);
     }
 
-    public function handle()
+    public function handle(): void
     {
         $table = $this->input->getArgument('table');
         if ($table === null || $table === '') {
@@ -61,7 +61,7 @@ class ModelCommand extends HyperfModelCommand
         $this->createModel((string)$table, $option);
     }
 
-    protected function configure()
+    protected function configure(): void
     {
         parent::configure();
 
@@ -114,21 +114,6 @@ class ModelCommand extends HyperfModelCommand
         return $option;
     }
 
-    /**
-     * 兼容新旧 basic.paths 配置键名（如 models / entities）
-     */
-    protected function resolvePathKey(array $candidates, string $default): string
-    {
-        foreach ($candidates as $name) {
-            $value = $this->config->get('basic.paths.'.$name);
-            if (is_string($value) && $value !== '') {
-                return 'basic.paths.'.$name;
-            }
-        }
-
-        return 'basic.paths.'.$default;
-    }
-
     protected function resolveModelDir(): string
     {
         $baseDir    = $this->pojo->getBaseDir();
@@ -139,9 +124,7 @@ class ModelCommand extends HyperfModelCommand
             return rtrim($this->pojo->absolutePath($pathOption, $baseDir), DIRECTORY_SEPARATOR);
         }
 
-        $key = $this->resolvePathKey(['models', 'entities', 'model', 'entity'], 'models');
-
-        return rtrim($this->pojo->resolveTargetDir(null, $basePath, $baseDir, $key), DIRECTORY_SEPARATOR);
+        return rtrim($this->pojo->resolveTargetDir(null, $basePath, $baseDir, 'basic.paths.models'), DIRECTORY_SEPARATOR);
     }
 
     protected function createModel(string $table, ModelOption $option): void

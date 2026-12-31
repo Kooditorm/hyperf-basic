@@ -13,6 +13,7 @@ namespace Kooditorm\Hyperf\Basic\Tools;
 
 use Hyperf\Contract\ConfigInterface;
 use Hyperf\Contract\ContainerInterface;
+use Psr\Container\ContainerInterface as PsrContainerInterface;
 use Hyperf\Database\ConnectionResolverInterface;
 use Hyperf\Database\Schema\Builder;
 use Hyperf\Stringable\Str;
@@ -29,7 +30,7 @@ class POJO
     protected ?ConfigInterface $config = null;
 
 
-    public function __construct(protected ContainerInterface $container, protected InputInterface $input, protected OutputInterface $output)
+    public function __construct(protected ContainerInterface|PsrContainerInterface $container, protected InputInterface $input, protected OutputInterface $output)
     {
         $this->config   = $this->container->get(ConfigInterface::class);
         $this->resolver = $this->container->get(ConnectionResolverInterface::class);

@@ -17,6 +17,7 @@ use Kooditorm\Hyperf\Basic\Command\GenerateCommand;
 use Kooditorm\Hyperf\Basic\Command\Generator\ControllerCommand;
 use Kooditorm\Hyperf\Basic\Command\Generator\DTOCommand;
 use Kooditorm\Hyperf\Basic\Command\Generator\ModelCommand;
+use Kooditorm\Hyperf\Basic\Command\Generator\RepositoryCommand;
 use Kooditorm\Hyperf\Basic\Command\Generator\VOCommand;
 use Kooditorm\Hyperf\Basic\Swagger\Generator;
 
@@ -34,6 +35,7 @@ class ConfigProvider
                 GenerateCommand::class,
                 ControllerCommand::class,
                 ModelCommand::class,
+                RepositoryCommand::class,
                 DTOCommand::class,
                 VOCommand::class,
             ],
