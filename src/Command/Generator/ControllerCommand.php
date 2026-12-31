@@ -189,14 +189,14 @@ class ControllerCommand extends Command
     {
         return [
             'index'  => [
-                'swagger'  => 'Post',
+                'swagger'  => 'Get',
                 'path'     => 'index',
                 'service'  => 'lists',
                 'summary'  => '{desc}列表',
                 'response' => 'paginate'
             ],
             'info'   => [
-                'swagger'  => 'Post',
+                'swagger'  => 'Get',
                 'path'     => 'info',
                 'service'  => 'info',
                 'summary'  => '{desc}详情',
