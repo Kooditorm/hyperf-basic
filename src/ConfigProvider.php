@@ -16,6 +16,7 @@ use Hyperf\Swagger\Generator as HyperfGenerator;
 use Kooditorm\Hyperf\Basic\Command\GenerateCommand;
 use Kooditorm\Hyperf\Basic\Command\Generator\ControllerCommand;
 use Kooditorm\Hyperf\Basic\Command\Generator\DTOCommand;
+use Kooditorm\Hyperf\Basic\Command\Generator\EnumCommand;
 use Kooditorm\Hyperf\Basic\Command\Generator\ModelCommand;
 use Kooditorm\Hyperf\Basic\Command\Generator\RepositoryCommand;
 use Kooditorm\Hyperf\Basic\Command\Generator\ServiceCommand;
@@ -40,6 +41,7 @@ class ConfigProvider
                 ServiceCommand::class,
                 DTOCommand::class,
                 VOCommand::class,
+                EnumCommand::class,
             ],
             'annotations'  => [
                 'scan' => [

@@ -1,0 +1,15 @@
+<?php
+declare(strict_types=1);
+
+namespace %NAMESPACE%;
+
+use Hyperf\Constants\Annotation\Constants;
+use Hyperf\Constants\ConstantsTrait;
+use Hyperf\Swagger\Annotation\Schema;
+
+#[Constants]
+#[Schema(title:'%CODE%',description:'%DESCRIPTION%相关响应码', type: 'integer')]
+enum %CODE%: int
+{
+    use ConstantsTrait;
+}
