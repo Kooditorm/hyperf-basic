@@ -3,11 +3,11 @@ declare(strict_types=1);
 
 namespace %NAMESPACE%;
 
-use Kooditorm\Repository\BaseRepository;
+use Kooditorm\Repository\AbstractBaseRepository;
 use Kooditorm\Repository\Traits\CacheableRepository;
 %MODEL_USE%
 
-class %CLASS% extends BaseRepository
+class %CLASS% extends AbstractBaseRepository
 {
     use CacheableRepository;
 

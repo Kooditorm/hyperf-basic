@@ -1,0 +1,12 @@
+<?php
+declare(strict_types=1);
+
+namespace %NAMESPACE%;
+
+use Kooditorm\Hyperf\Basic\AbstractBaseService;
+%MODEL_USE%
+
+class %CLASS% extends AbstractBaseService
+{
+
+}
