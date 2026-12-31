@@ -47,8 +47,17 @@ class ControllerCommand extends Command
 
     public function handle(): void
     {
-        $group = strtolower(trim((string)($this->input->getOption('group') ?: '')));
-        [$table, $pool, $baseDir, $basePath, $targetDir, $pureTable] = $this->pojo->getParams('basic.paths.controller');
+        [
+            'table'     => $table,
+            'pool'      => $pool,
+            'group'     => $group,
+            'baseDir'   => $baseDir,
+            'basePath'  => $basePath,
+            'targetDir' => $targetDir,
+            'pureTable' => $pureTable,
+        ] = $this->pojo->getParams('basic.paths.controller');
+
+        $group = strtolower(trim((string)($group ?: '')));
 
         $targetDir = !empty($group) ? $targetDir.DIRECTORY_SEPARATOR.Str::studly($group) : $targetDir;
 

@@ -4,9 +4,12 @@ declare(strict_types=1);
 namespace %NAMESPACE%;
 
 use Kooditorm\Hyperf\Basic\AbstractBaseService;
-%MODEL_USE%
+%REPOSITORY_USE%
 
 class %CLASS% extends AbstractBaseService
 {
-
+    public function __construct(%REPOSITORY% %REPOSITORY_VAR%)
+    {
+        parent::__construct(%REPOSITORY_VAR%);
+    }
 }

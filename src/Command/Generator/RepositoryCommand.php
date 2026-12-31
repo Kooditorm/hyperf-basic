@@ -46,15 +46,13 @@ class RepositoryCommand extends Command
 
     public function handle(): void
     {
-        [$table, $pool, $baseDir, $basePath, $targetDir, $pureTable] = $this->pojo->getParams('basic.paths.repository');
-
-        $columns = $this->pojo->getColumns($pool, $table, $pureTable);
-        if (empty($columns)) {
-            $this->output?->error(
-                sprintf('Query columns are empty, maybe the table `%s` does not exist. You can check it in the database.', $table)
-            );
-            return;
-        }
+        [
+            'baseDir'   => $baseDir,
+            'basePath'  => $basePath,
+            'targetDir' => $targetDir,
+            'pureTable' => $pureTable,
+            'model'     => $modelOption,
+        ] = $this->pojo->getParams('basic.paths.repository');
 
         $stubPath = $this->getStubPath('repository.stub');
         if ($stubPath === null || !is_file($stubPath)) {
@@ -63,7 +61,7 @@ class RepositoryCommand extends Command
         }
 
         $class = Str::studly(Str::singular($pureTable));
-        [$modelNamespace, $modelClass] = $this->resolveModel($class);
+        [$modelNamespace, $modelClass] = $this->resolveModel($class, (string)($modelOption ?: ''));
 
         $repositoryClass = $class.'Repository';
         $file            = $targetDir.DIRECTORY_SEPARATOR.$repositoryClass.'.php';
@@ -83,16 +81,13 @@ class RepositoryCommand extends Command
     {
         $this->addArgument('table', InputArgument::REQUIRED, 'Which table you want to associated with the Repository.');
 
-        $this->addOption('group', 'g', InputOption::VALUE_OPTIONAL, 'Which group you want the Repository belongs to.');
-        $this->addOption('pool', 'p', InputOption::VALUE_OPTIONAL, 'Which connection pool you want the Repository use.', 'default');
-        $this->addOption('prefix', 'P', InputOption::VALUE_OPTIONAL, 'What prefix that you want the table set.');
         $this->addOption('path', null, InputOption::VALUE_OPTIONAL, 'The path that you want the Repository file to be generated.');
         $this->addOption('model', 'm', InputOption::VALUE_OPTIONAL, 'The model class associated with the Repository.');
     }
 
-    protected function resolveModel(string $class): array
+    protected function resolveModel(string $class, string $modelOption = ''): array
     {
-        $modelOption = trim((string)($this->input->getOption('model') ?: ''));
+        $modelOption = trim($modelOption);
         if ($modelOption !== '') {
             $modelClass     = Str::afterLast($modelOption, '\\');
             $modelNamespace = Str::contains($modelOption, '\\')

@@ -37,17 +37,29 @@ class POJO
     }
 
     /**
-     * @param  string  $type
-     * @return array
+     * 读取当前命令 configure() 定义的全部参数与选项值，并补充路径、表名等派生信息
+     *
+     * @return array<string, mixed>
      */
     public function getParams(string $type = ''): array
     {
+        $options = $this->input->getOptions();
+        $pool    = (string)($options['pool'] ?? '') ?: 'default';
 
-        $table      = (string)$this->input->getArgument('table');
-        $pool       = (string)$this->input->getOption('pool');
-        $prefix     = (string)$this->getOption('prefix', 'prefix', $pool, '');
+        foreach ($options as $name => $value) {
+            if (!$this->isNonInputValue($value)) {
+                continue;
+            }
+            $options[$name] = $this->config->get(
+                "databases.{$pool}.".str_replace('-', '_', $name),
+                $value
+            );
+        }
 
-        $pathOption = $this->input->getOption('path');
+        $params     = array_merge($this->input->getArguments(), $options);
+        $table      = (string)($params['table'] ?? '');
+        $prefix     = (string)($params['prefix'] ?? '');
+        $pathOption = $params['path'] ?? null;
 
         $baseDir   = $this->getBaseDir();
         $basePath  = $this->absolutePath((string)$this->config->get('basic.basePath', 'app'), $baseDir);
@@ -56,24 +68,29 @@ class POJO
         $table     = Str::replaceFirst($prefix, '', $table);
         $pureTable = Str::after($table, '.');
 
-
-        return [$table, $pool, $baseDir, $basePath, $targetDir, $pureTable];
-
+        return array_merge($params, [
+            'table'     => $table,
+            'pool'      => $pool,
+            'baseDir'   => $baseDir,
+            'basePath'  => $basePath,
+            'targetDir' => $targetDir,
+            'pureTable' => $pureTable,
+        ]);
     }
 
+    /**
+     * 判断选项是否未通过命令行显式传入（回退到连接池配置的哨兵值）
+     */
+    protected function isNonInputValue(mixed $value): bool
+    {
+        return $value === null || $value === false || $value === [];
+    }
 
     public function getOption(string $name, string $key, string $pool = 'default', $default = null)
     {
-        $result   = $this->input->getOption($name);
-        $nonInput = null;
-        if (in_array($name, ['force-casts', 'refresh-fillable', 'with-comments', 'with-ide'])) {
-            $nonInput = false;
-        }
-        if (in_array($name, ['table-mapping', 'ignore-tables', 'visitors'])) {
-            $nonInput = [];
-        }
+        $result = $this->input->getOption($name);
 
-        if ($result === $nonInput) {
+        if ($this->isNonInputValue($result)) {
             $result = $this->config->get("databases.{$pool}.{$key}", $default);
         }
 
