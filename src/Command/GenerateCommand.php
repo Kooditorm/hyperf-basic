@@ -72,8 +72,15 @@ class GenerateCommand extends Command
         }
         $params['group'] = $group;
 
-        if ($this->input->getOption('delete')) {
-            $this->deleteGeneratedFiles($params, (bool)$this->input->getOption('dry-run'));
+        $delete = (bool)$this->input->getOption('delete');
+        $dryRun = (bool)$this->input->getOption('dry-run');
+
+        if ($dryRun) {
+            $this->previewFiles($params, $delete);
+            return;
+        }
+        if ($delete) {
+            $this->deleteGeneratedFiles($params);
             return;
         }
 
@@ -121,9 +128,31 @@ class GenerateCommand extends Command
     }
 
     /**
+     * 仅预览将要生成或删除的文件，不执行任何写入或删除
+     */
+    protected function previewFiles(array $params, bool $delete): void
+    {
+        $baseDir  = (string)$params['baseDir'];
+        $basePath = (string)$params['basePath'];
+        $files    = $this->resolveGeneratedFiles($params);
+        $verb     = $delete ? 'Would delete' : 'Would generate';
+        $count    = 0;
+
+        foreach ($files as $file) {
+            if ($delete && (!is_file($file) || !$this->isWithinBasePath($file, $baseDir, $basePath))) {
+                continue;
+            }
+            $count++;
+            $this->output?->writeln(sprintf('<comment>[dry-run] %s: %s</comment>', $verb, $file));
+        }
+
+        $this->output?->writeln(sprintf('<info>%s %d file(s).</info>', $verb, $count));
+    }
+
+    /**
      * 删除当前表对应的所有生成文件（仅删除 basePath 内的文件）
      */
-    protected function deleteGeneratedFiles(array $params, bool $dryRun = false): void
+    protected function deleteGeneratedFiles(array $params): void
     {
         $baseDir  = (string)$params['baseDir'];
         $basePath = (string)$params['basePath'];
@@ -135,10 +164,6 @@ class GenerateCommand extends Command
                 continue;
             }
             $deleted[] = $file;
-            if ($dryRun) {
-                $this->output?->writeln(sprintf('<comment>[dry-run] %s</comment>', $file));
-                continue;
-            }
             unlink($file);
             $this->output?->writeln(sprintf('<info>Deleted %s</info>', $file));
             $this->removeEmptyDirs(dirname($file), $baseDir, $basePath);
@@ -149,11 +174,7 @@ class GenerateCommand extends Command
             return;
         }
 
-        $this->output?->writeln(sprintf(
-            '<info>%s %d file(s).</info>',
-            $dryRun ? 'Would delete' : 'Deleted',
-            count($deleted)
-        ));
+        $this->output?->writeln(sprintf('<info>Deleted %d file(s).</info>', count($deleted)));
     }
 
     /**
@@ -264,6 +285,6 @@ class GenerateCommand extends Command
         $this->addOption('prefix', 'P', InputOption::VALUE_OPTIONAL, 'What prefix that you want the table set.');
         $this->addOption('auth', 'a', InputOption::VALUE_NONE, 'Whether the model extends AuthEntity.');
         $this->addOption('delete', 'D', InputOption::VALUE_NONE, 'Delete all generated files of the table.');
-        $this->addOption('dry-run', null, InputOption::VALUE_NONE, 'List files to be deleted without removing them.');
+        $this->addOption('dry-run', null, InputOption::VALUE_NONE, 'Preview files to be generated (or deleted with --delete) without writing or removing them.');
     }
 }
