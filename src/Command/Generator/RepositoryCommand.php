@@ -109,8 +109,7 @@ class RepositoryCommand extends Command
     {
         $baseDir  = $this->pojo->getBaseDir();
         $basePath = $this->pojo->absolutePath((string)$this->config->get('basic.basePath', 'app'), $baseDir);
-        $key      = $this->config->get('basic.paths.models');
-        $dir      = $this->pojo->resolveTargetDir(null, $basePath, $baseDir, $key);
+        $dir      = $this->pojo->resolveTargetDir(null, $basePath, $baseDir, 'basic.paths.models');
 
         return $this->pojo->resolveNamespace($dir, $basePath, $baseDir);
     }
