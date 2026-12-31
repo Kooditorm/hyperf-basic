@@ -49,7 +49,6 @@ class EnumCommand extends Command
         [
             'table'     => $table,
             'pool'      => $pool,
-            'group'     => $group,
             'baseDir'   => $baseDir,
             'basePath'  => $basePath,
             'targetDir' => $targetDir,
@@ -62,12 +61,7 @@ class EnumCommand extends Command
             return;
         }
 
-        $group = strtolower(trim((string)($group ?: '')));
-        if ($group !== '') {
-            $targetDir .= DIRECTORY_SEPARATOR.Str::studly($group);
-        }
-
-        $code        = Str::studly(Str::singular($pureTable));
+        $code        = Str::studly(Str::singular($pureTable)).'Code';
         $description = $this->pojo->getTableComment($pool, $table, $pureTable);
         $file        = $targetDir.DIRECTORY_SEPARATOR.$code.'.php';
 
@@ -87,7 +81,6 @@ class EnumCommand extends Command
     {
         $this->addArgument('table', InputArgument::REQUIRED, 'Which table you want to associated with the Enum.');
 
-        $this->addOption('group', 'g', InputOption::VALUE_OPTIONAL, 'Which group you want the Enum belongs to.');
         $this->addOption('pool', 'p', InputOption::VALUE_OPTIONAL, 'Which connection pool you want the Enum use.', 'default');
         $this->addOption('prefix', 'P', InputOption::VALUE_OPTIONAL, 'What prefix that you want the table set.');
         $this->addOption('path', null, InputOption::VALUE_OPTIONAL, 'The path that you want the Enum file to be generated.');

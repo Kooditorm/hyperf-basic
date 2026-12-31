@@ -184,7 +184,7 @@ class GenerateCommand extends Command
             $dir('basic.paths.models').DIRECTORY_SEPARATOR.$modelClass.'.php',
             $dir('basic.paths.repository').DIRECTORY_SEPARATOR.$class.'Repository.php',
             $dir('basic.paths.service').DIRECTORY_SEPARATOR.$class.'Service.php',
-            $groupDir('basic.paths.enum').DIRECTORY_SEPARATOR.$class.'.php',
+            $dir('basic.paths.enum').DIRECTORY_SEPARATOR.$class.'Code.php',
             $groupDir('basic.paths.controller').DIRECTORY_SEPARATOR.$class.'Controller.php',
         ];
 
