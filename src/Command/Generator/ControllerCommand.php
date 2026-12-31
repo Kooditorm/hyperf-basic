@@ -77,6 +77,7 @@ class ControllerCommand extends Command
         $actions   = $this->resolveFunctions($group);
 
         $swaggerSer   = $this->resolveSwaggerSer($group);
+        $prefix       = $this->resolvePrefix($group, $pureTable);
         $serviceDir   = $this->pojo->resolveTargetDir(null, $basePath, $baseDir, 'basic.paths.service');
         $serviceClass = $class.'Service';
         $serviceVar   = Str::camel($class).'Service';
@@ -120,7 +121,7 @@ class ControllerCommand extends Command
                 $dtoClass,
                 $voNs,
                 $serviceVar,
-                $swaggerSer
+                $prefix
             );
             if ($method === null) {
                 continue;
@@ -228,6 +229,17 @@ class ControllerCommand extends Command
             ],
         ];
     }
+
+
+    protected function resolvePrefix(string $group, string $pureTable): string
+    {
+        $uri = Str::snake(Str::singular($pureTable));
+        $group = trim($group, '/');
+
+        return $group === '' ? '/'.$uri : '/'.$group.'/'.$uri;
+    }
+
+
 
     protected function resolveSwaggerSer(string $group): string
     {
