@@ -68,10 +68,10 @@ class RepositoryCommand extends Command
         $repositoryClass = $class.'Repository';
         $file            = $targetDir.DIRECTORY_SEPARATOR.$repositoryClass.'.php';
         $codes           = $this->pojo->buildClass($stubPath, [
-            'namespace'       => $this->pojo->resolveNamespace($targetDir, $basePath, $baseDir),
-            'dtoClass'        => $repositoryClass,
-            '%MODEL%'         => $modelClass,
-            '%MODEL_USE%'     => 'use '.$modelNamespace.'\\'.$modelClass.';',
+            'namespace'   => $this->pojo->resolveNamespace($targetDir, $basePath, $baseDir),
+            'dtoClass'    => $repositoryClass,
+            '%MODEL%'     => $modelClass,
+            '%MODEL_USE%' => 'use '.$modelNamespace.'\\'.$modelClass.';',
         ]);
 
         $this->pojo->mkdir($file);
@@ -94,7 +94,7 @@ class RepositoryCommand extends Command
     {
         $modelOption = trim((string)($this->input->getOption('model') ?: ''));
         if ($modelOption !== '') {
-            $modelClass = Str::afterLast($modelOption, '\\');
+            $modelClass     = Str::afterLast($modelOption, '\\');
             $modelNamespace = Str::contains($modelOption, '\\')
                 ? trim(Str::beforeLast($modelOption, '\\'), '\\')
                 : $this->resolveModelNamespace();
@@ -109,7 +109,7 @@ class RepositoryCommand extends Command
     {
         $baseDir  = $this->pojo->getBaseDir();
         $basePath = $this->pojo->absolutePath((string)$this->config->get('basic.basePath', 'app'), $baseDir);
-        $key      = $this->resolvePathKey(['models', 'entities', 'model', 'entity'], 'models');
+        $key      = $this->config->get('basic.paths.model');
         $dir      = $this->pojo->resolveTargetDir(null, $basePath, $baseDir, $key);
 
         return $this->pojo->resolveNamespace($dir, $basePath, $baseDir);
