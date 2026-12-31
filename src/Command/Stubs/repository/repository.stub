@@ -3,14 +3,11 @@ declare(strict_types=1);
 
 namespace %NAMESPACE%;
 
-use Kooditorm\Repository\AbstractBaseRepository;
-use Kooditorm\Repository\Traits\CacheableRepository;
+use Kooditorm\Hyperf\Basic\AbstractBaseRepository;
 %MODEL_USE%
 
 class %CLASS% extends AbstractBaseRepository
 {
-    use CacheableRepository;
-
     public function model(): string
     {
         return %MODEL%::class;
