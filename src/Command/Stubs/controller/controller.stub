@@ -17,6 +17,6 @@ class %CLASS% extends AbstractController
         parent::__construct();
     }
 
-    %FUNCTIONS%
+%FUNCTIONS%
 
 }

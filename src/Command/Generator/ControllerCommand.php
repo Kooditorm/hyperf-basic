@@ -121,7 +121,8 @@ class ControllerCommand extends Command
                 $dtoClass,
                 $voNs,
                 $serviceVar,
-                $prefix
+                $prefix,
+                (string)($item['operationId'] ?? '')
             );
             if ($method === null) {
                 continue;
@@ -188,23 +189,20 @@ class ControllerCommand extends Command
     {
         return [
             'index'  => [
-                'route'    => 'GetMapping',
-                'swagger'  => 'Get',
+                'swagger'  => 'Post',
                 'path'     => 'index',
                 'service'  => 'lists',
                 'summary'  => '{desc}列表',
                 'response' => 'paginate'
             ],
             'info'   => [
-                'route'    => 'GetMapping',
-                'swagger'  => 'Get',
+                'swagger'  => 'Post',
                 'path'     => 'info',
                 'service'  => 'info',
                 'summary'  => '{desc}详情',
                 'response' => 'vo'
             ],
             'create' => [
-                'route'    => 'PostMapping',
                 'swagger'  => 'Post',
                 'path'     => 'create',
                 'service'  => 'create',
@@ -212,16 +210,14 @@ class ControllerCommand extends Command
                 'response' => 'bool'
             ],
             'update' => [
-                'route'    => 'PutMapping',
-                'swagger'  => 'Put',
+                'swagger'  => 'Post',
                 'path'     => 'update',
                 'service'  => 'update',
                 'summary'  => '更新{desc}',
                 'response' => 'bool'
             ],
             'remove' => [
-                'route'    => 'DeleteMapping',
-                'swagger'  => 'Delete',
+                'swagger'  => 'Post',
                 'path'     => 'remove',
                 'service'  => 'remove',
                 'summary'  => '删除{desc}',
@@ -254,13 +250,16 @@ class ControllerCommand extends Command
         string $dtoClass,
         string $voNamespace,
         string $serviceVar,
-        string $prefix
+        string $prefix,
+        string $operationId = ''
     ): ?array {
-        $routeAnnotation   = (string)$meta['route'];
         $swaggerAnnotation = (string)$meta['swagger'];
         $uses              = [
-            'use Hyperf\HttpServer\Annotation\\'.$routeAnnotation.';',
             'use Hyperf\Swagger\Annotation\\'.$swaggerAnnotation.';',
+            'use Hyperf\Swagger\Annotation\RequestBody;',
+            'use Hyperf\Swagger\Annotation\JsonContent;',
+            'use Kooditorm\Hyperf\Basic\Annotations\Swagger\ResultResponse;',
+            'use Kooditorm\Hyperf\Validation\Annotation\Validated;',
             'use Kooditorm\Hyperf\Basic\Result;',
         ];
 
@@ -272,28 +271,30 @@ class ControllerCommand extends Command
         };
 
         if ($voClass !== '') {
-            $uses[]    = 'use '.$voNamespace.'\\'.$voClass.';';
-            $uses[]    = 'use Kooditorm\Hyperf\Basic\Annotations\Swagger\ResultResponse;';
-            $responses = [sprintf('new ResultResponse(new Result(data: new %s()))', $voClass)];
-        } else {
-            $uses[]    = 'use Hyperf\Swagger\Annotation\Response;';
-            $responses = ["new Response(response: 200, description: '成功')"];
+            $uses[] = 'use '.$voNamespace.'\\'.$voClass.';';
         }
 
-        $summary = str_replace('{desc}', $this->pojo->escapeString($description), (string)$meta['summary']);
-        $tag     = $this->pojo->escapeString($description);
-        $path    = $prefix.'/'.$meta['path'];
+        $summary     = str_replace('{desc}', $this->pojo->escapeString($description), (string)$meta['summary']);
+        $tag         = $this->pojo->escapeString($description);
+        $path        = $prefix.'/'.$meta['path'];
+        $operationId = $operationId !== ''
+            ? $this->pojo->escapeString($operationId)
+            : Str::camel($class).Str::studly($action);
 
         $attributes = [
-            sprintf("    #[%s(path: '%s')]", $routeAnnotation, $meta['path']),
             sprintf(
-                "    #[%s(path: '%s', summary: '%s', tags: ['%s'], responses: [%s])]",
+                "    #[%s(path: '%s', operationId: '%s', summary: '%s', tags: ['%s'])]",
                 $swaggerAnnotation,
                 $path,
+                $operationId,
                 $summary,
-                $tag,
-                implode(', ', $responses)
+                $tag
             ),
+            sprintf('    #[RequestBody(content: new JsonContent(ref: %s::class))]', $dtoClass),
+            $voClass !== ''
+                ? sprintf('    #[ResultResponse(new Result(data: new %s()))]', $voClass)
+                : '    #[ResultResponse(new Result())]',
+            '    #[Validated]',
         ];
 
         $call = sprintf('$this->%s->%s($dto)', $serviceVar, $meta['service']);
